@@ -1,0 +1,115 @@
+//
+//  Tool.swift
+//  Anywhere
+//
+//  Created by NodePassProject on 11/12/26.
+//
+
+import SwiftUI
+
+enum Tool: String, CaseIterable, Identifiable {
+    case data
+    case personalization
+    case tunnel
+    case purify
+    case routing
+    case mitm
+    case modules
+    case trustedCertificates
+    case trustedNetwork
+    case diagnosis
+    case about
+
+    var id: Self { self }
+
+    var name: String {
+        switch self {
+        case .data: String(localized: "Data")
+        case .personalization: String(localized: "Personalization")
+        case .tunnel: String(localized: "Tunnel")
+        case .purify: String(localized: "Purify")
+        case .routing: String(localized: "Routing")
+        case .mitm: String(localized: "MITM")
+        case .modules: String(localized: "Modules")
+        case .trustedCertificates: String(localized: "Trusted Certificates")
+        case .trustedNetwork: String(localized: "Trusted Network")
+        case .diagnosis: String(localized: "Diagnosis")
+        case .about: String(localized: "About")
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .data: String(localized: "Manage your Anywhere data")
+        case .personalization: String(localized: "Customize your Anywhere experience")
+        case .tunnel: String(localized: "Configure how the tunnel operates")
+        case .purify: String(localized: "Block unwanted traffic")
+        case .routing: String(localized: "Control how your traffic is routed")
+        case .mitm: String(localized: "Rewrite requests and responses in real time")
+        case .modules: String(localized: "Extend Anywhere with versatile modules")
+        case .trustedCertificates: String(localized: "Manage the certificates you trust")
+        case .trustedNetwork: String(localized: "Manage the networks you trust")
+        case .diagnosis: String(localized: "Monitor and troubleshoot your connections")
+        case .about: String(localized: "Learn more about Anywhere")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .data: "cylinder.split.1x2.fill"
+        case .personalization: "paintpalette.fill"
+        case .tunnel: "hammer.fill"
+        case .purify: "drop.fill"
+        case .routing: "arrow.triangle.branch"
+        case .mitm: "key.horizontal.fill"
+        case .modules: "shippingbox.fill"
+        case .trustedCertificates: "checkmark.seal.fill"
+        case .trustedNetwork: "wifi"
+        case .diagnosis: "stethoscope"
+        case .about: "info.circle.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .data: .gray
+        case .personalization: .pink
+        case .tunnel: .gray
+        case .purify: .blue
+        case .routing: .purple
+        case .mitm: .teal
+        case .modules: .orange
+        case .trustedCertificates: .green
+        case .trustedNetwork: .blue
+        case .diagnosis: .blue
+        case .about: .gray
+        }
+    }
+}
+
+enum ToolSection: CaseIterable, Identifiable {
+    case app
+    case vpn
+    case security
+    case more
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .app: String(localized: "App")
+        case .vpn: String(localized: "VPN")
+        case .security: String(localized: "Security")
+        case .more: String(localized: "More")
+        }
+    }
+
+    var tools: [Tool] {
+        switch self {
+        case .app: [.data, .personalization]
+        case .vpn: [.tunnel, .purify, .routing, .mitm, .modules]
+        case .security: [.trustedCertificates, .trustedNetwork]
+        case .more: [.diagnosis, .about]
+        }
+    }
+}

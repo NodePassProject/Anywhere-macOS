@@ -1,0 +1,44 @@
+# Xcode
+DerivedData/
+build/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# User state
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build artifacts
+*.o
+*.d
+*.swp
+*.dSYM/
+*.ipa
+*.app.dSYM.zip
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDE
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.hmap
+*.moved-aside
+
+# Swift Package Manager (local packages)
+.build/
+.swiftpm/
+
+# Local release scripts
+/scripts/
