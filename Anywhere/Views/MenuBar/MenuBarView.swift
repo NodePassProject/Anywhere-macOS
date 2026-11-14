@@ -39,6 +39,7 @@ struct MenuBarMenu: View {
         } icon: {
             Image(nsImage: tunnel.rawStatus.menuIndicatorImage)
         }
+        .labelStyle(.titleAndIcon)
 
         Button(toggleTitle) {
             tunnel.startError = nil
@@ -48,10 +49,12 @@ struct MenuBarMenu: View {
 
         Divider()
 
-        Toggle("Global Mode", isOn: $settings.isGlobalMode)
-
         proxyMenu
 
+        Divider()
+        
+        Toggle("Global Mode", isOn: $settings.isGlobalMode)
+        
         Divider()
 
         Button("Open Anywhere") {
