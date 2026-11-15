@@ -17,6 +17,7 @@
 		D5A1C0DE0000000000000045 /* AnywhereCore in Frameworks */ = {isa = PBXBuildFile; productRef = D5A1C0DE0000000000000035 /* AnywhereCore */; };
 		D5A1C0DE0000000000000046 /* AnywhereEngine in Frameworks */ = {isa = PBXBuildFile; productRef = D5A1C0DE0000000000000036 /* AnywhereEngine */; };
 		D5A1C0DE0000000000000047 /* AnywhereCore in Frameworks */ = {isa = PBXBuildFile; productRef = D5A1C0DE0000000000000037 /* AnywhereCore */; };
+		D5A1C0DE0000000000000053 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = D5A1C0DE0000000000000052 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -144,6 +145,7 @@
 			files = (
 				D5A1C0DE0000000000000041 /* AnywhereCore in Frameworks */,
 				D5A1C0DE0000000000000042 /* AnywhereData in Frameworks */,
+				D5A1C0DE0000000000000053 /* Sparkle in Frameworks */,
 			);
 		};
 		38E70F4B30A177CF00A787A5 /* Frameworks */ = {
@@ -224,6 +226,7 @@
 			packageProductDependencies = (
 				D5A1C0DE0000000000000031 /* AnywhereCore */,
 				D5A1C0DE0000000000000032 /* AnywhereData */,
+				D5A1C0DE0000000000000052 /* Sparkle */,
 			);
 			productName = "Anywhere Desktop";
 			productReference = 38E70F2B30A176A700A787A5 /* Anywhere.app */;
@@ -313,6 +316,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				D5A1C0DE0000000000000021 /* XCLocalSwiftPackageReference "Packages/AnywhereKit" */,
+				D5A1C0DE0000000000000051 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 110;
 			productRefGroup = 38E70F2C30A176A700A787A5 /* Products */;
@@ -410,6 +414,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -431,6 +436,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -476,6 +482,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -491,6 +498,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -509,7 +517,6 @@
 				CODE_SIGN_ENTITLEMENTS = Anywhere/Anywhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -535,7 +542,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -558,7 +564,6 @@
 				CODE_SIGN_ENTITLEMENTS = Anywhere/Anywhere.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -584,7 +589,6 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -603,7 +607,6 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Anywhere Extension/Anywhere Extension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -627,7 +630,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop.Extension";
 				PRODUCT_MODULE_NAME = AnywhereExtension;
 				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
@@ -647,7 +649,6 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "Anywhere Extension/Anywhere Extension.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -671,7 +672,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop.Extension";
 				PRODUCT_MODULE_NAME = AnywhereExtension;
 				PRODUCT_NAME = "$(PRODUCT_BUNDLE_IDENTIFIER)";
@@ -693,7 +693,6 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = "Anywhere Widget/Anywhere Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -707,7 +706,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop.Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -728,7 +726,6 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = "Anywhere Widget/Anywhere Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = C7AS5D38Q8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -742,7 +739,6 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.argsment.Anywhere-Desktop.Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -800,6 +796,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		D5A1C0DE0000000000000051 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		D5A1C0DE0000000000000031 /* AnywhereCore */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -820,6 +827,11 @@
 		D5A1C0DE0000000000000037 /* AnywhereCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AnywhereCore;
+		};
+		D5A1C0DE0000000000000052 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000051 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

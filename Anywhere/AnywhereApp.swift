@@ -23,6 +23,7 @@ struct AnywhereApp: App {
     @State private var publisher: AWCorePublisher
     @State private var controlCenterService: ControlCenterService
     @State private var wifiNetworkMonitor: WiFiNetworkMonitor
+    @State private var softwareUpdater: SoftwareUpdater
 
     init() {
         var environment = AWCore.Environment.appGroup
@@ -52,6 +53,7 @@ struct AnywhereApp: App {
         _publisher = State(initialValue: publisher)
         _controlCenterService = State(initialValue: ControlCenterService(container: container, operations: operations))
         _wifiNetworkMonitor = State(initialValue: wifiNetworkMonitor)
+        _softwareUpdater = State(initialValue: SoftwareUpdater())
     }
 
     var body: some Scene {
@@ -64,6 +66,14 @@ struct AnywhereApp: App {
         .windowBackgroundDragBehavior(.enabled)
         .defaultSize(Self.defaultWindowSize)
         .handlesExternalEvents(matching: ["*"])
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    softwareUpdater.checkForUpdates()
+                }
+                .disabled(!softwareUpdater.canCheckForUpdates)
+            }
+        }
 
         Window("Activity Monitor", id: ActivityMonitorView.windowID) {
             ActivityMonitorView()
@@ -92,7 +102,8 @@ struct AnywhereApp: App {
             activator: systemExtensionActivator,
             container: container,
             operations: operations,
-            wifiNetworkMonitor: wifiNetworkMonitor
+            wifiNetworkMonitor: wifiNetworkMonitor,
+            softwareUpdater: softwareUpdater
         )
     }
 }
@@ -111,10 +122,12 @@ private struct AppEnvironmentModifier: ViewModifier {
     let container: AppContainer
     let operations: Operations
     let wifiNetworkMonitor: WiFiNetworkMonitor
+    let softwareUpdater: SoftwareUpdater
 
     func body(content: Content) -> some View {
         content
             .environment(settings)
+            .environment(softwareUpdater)
             .environment(deepLinkManager)
             .environment(mitmCertificateController)
             .environment(activator)

@@ -29,6 +29,7 @@ struct MenuBarMenu: View {
     @Environment(ChainStore.self) private var chainStore
     @Environment(GroupStore.self) private var groupStore
     @Environment(SubscriptionStore.self) private var subscriptionStore
+    @Environment(SoftwareUpdater.self) private var softwareUpdater
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -61,6 +62,11 @@ struct MenuBarMenu: View {
             openWindow(id: "main")
             NSApplication.shared.activate()
         }
+
+        Button("Check for Updates…") {
+            softwareUpdater.checkForUpdates()
+        }
+        .disabled(!softwareUpdater.canCheckForUpdates)
 
         Button("Quit Anywhere") {
             NSApplication.shared.terminate(nil)

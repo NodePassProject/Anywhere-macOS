@@ -34,6 +34,7 @@ struct AboutView: View {
     private static let telegramGroupURL = URL(string: "https://t.me/anywhere_official_group")!
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(SoftwareUpdater.self) private var softwareUpdater
 
     @State private var selectedPane = AboutPane.about
 
@@ -68,6 +69,8 @@ struct AboutView: View {
 
     @ViewBuilder
     private var aboutSections: some View {
+        @Bindable var softwareUpdater = softwareUpdater
+
         Section {
             HStack(spacing: 14) {
                 if let icon = AppIcon.current.image {
@@ -84,8 +87,17 @@ struct AboutView: View {
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
+                Spacer()
+                Button("Check for Updates…") {
+                    softwareUpdater.checkForUpdates()
+                }
+                .disabled(!softwareUpdater.canCheckForUpdates)
             }
             .padding(.vertical, 4)
+        }
+        Section {
+            Toggle("Check for updates automatically", isOn: $softwareUpdater.automaticallyChecksForUpdates)
+                .disabled(!softwareUpdater.isConfigured)
         }
         Section {
             Link(destination: Self.telegramGroupURL) {
