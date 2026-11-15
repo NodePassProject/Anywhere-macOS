@@ -14,21 +14,17 @@ package nonisolated enum CertificatePolicy {
     private struct State {
         var allowInsecure = AWCore.getAllowInsecure()
         var trustedFingerprints = AWCore.getTrustedCertificateFingerprints()
-        var observer: Task<Void, Never>?
     }
 
-    private static let state = Mutex(State())
-
-    package static func startObserving() {
-        state.withLock { state in
-            guard state.observer == nil else { return }
-            state.observer = Task {
-                for await _ in AWNotificationCenter.observe([.certificatePolicy]) {
-                    reload()
-                }
+    private static let state: Mutex<State> = {
+        let changes = AWNotificationCenter.observe([.certificatePolicy])
+        Task {
+            for await _ in changes {
+                reload()
             }
         }
-    }
+        return Mutex(State())
+    }()
 
     package static func reload() {
         state.withLock { state in

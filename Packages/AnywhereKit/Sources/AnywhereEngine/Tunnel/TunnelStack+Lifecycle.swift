@@ -57,8 +57,6 @@ extension TunnelStack {
         rootTask = Task { await self.run(packetFlow: packetFlow, udpPlane: udpPlane) }
 
         transition(to: .running)
-
-        CertificatePolicy.startObserving()
         return true
     }
 
