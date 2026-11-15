@@ -89,7 +89,7 @@ struct CustomRuleSetDetailView: View {
 // MARK: - Rules
 
 private struct RoutingRuleTable: View {
-    private static let types: [RoutingRuleType] = [.domainSuffix, .domainKeyword, .ipCIDR, .ipCIDR6]
+    private static let types: [RoutingRuleType] = [.domainSuffix, .domainKeyword, .ipCIDR, .ipCIDR6, .processName]
 
     @Binding var rules: [RoutingRuleDraft]
     let isReadOnly: Bool
@@ -165,6 +165,7 @@ private struct RoutingRuleTable: View {
         case .domainKeyword: "example"
         case .ipCIDR: "10.0.0.0/8"
         case .ipCIDR6: "2001:db8::/32"
+        case .processName: "Safari"
         }
     }
 

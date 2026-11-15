@@ -12,6 +12,7 @@ import AnywhereData
 nonisolated struct RequestRow: Identifiable, Sendable {
     let id: UUID
     let timestamp: Date
+    let process: SourceProcess?
     let host: String
     let port: UInt16
     let protocolName: String
@@ -20,8 +21,21 @@ nonisolated struct RequestRow: Identifiable, Sendable {
     let outboundName: String
     let ruleSetName: String
 
+    var processName: String { process?.name ?? "" }
+
     func matches(_ query: String) -> Bool {
-        [host, protocolName, routeName, outboundName, ruleSetName].contains { $0.localizedStandardContains(query) }
+        [processName, host, protocolName, routeName, outboundName, ruleSetName].contains { $0.localizedStandardContains(query) }
+    }
+}
+
+private final class ProcessIconCache {
+    private var icons: [String: NSImage] = [:]
+
+    func icon(forFileAt path: String) -> NSImage {
+        if let icon = icons[path] { return icon }
+        let icon = NSWorkspace.shared.icon(forFile: path)
+        icons[path] = icon
+        return icon
     }
 }
 
@@ -33,9 +47,11 @@ struct RequestsTable: View {
     @Environment(ConfigurationStore.self) private var configStore
     @Environment(ChainStore.self) private var chainStore
     @Environment(ProxySelection.self) private var proxySelection
-
-    @State private var selection = Set<RequestRow.ID>()
+    
+    
     @AppStorage("activityMonitorRequestColumns") private var columnCustomization: TableColumnCustomization<RequestRow>
+    @State private var selection = Set<RequestRow.ID>()
+    @State private var processIcons = ProcessIconCache()
 
     var body: some View {
         let rows = rows
@@ -46,6 +62,21 @@ struct RequestsTable: View {
             }
             .width(min: 84, ideal: 100, max: 140)
             .customizationID("time")
+
+            TableColumn("Process", value: \.processName) { row in
+                if let process = row.process {
+                    HStack(spacing: 6) {
+                        Image(nsImage: processIcons.icon(forFileAt: process.representedPath))
+                            .resizable()
+                            .frame(width: 16, height: 16)
+                        Text(process.name)
+                            .lineLimit(1)
+                    }
+                    .help(Text(verbatim: "\(process.executablePath)\nPID \(process.pid)"))
+                }
+            }
+            .width(min: 80, ideal: 140)
+            .customizationID("process")
 
             TableColumn("Host", value: \.host) { row in
                 Text(row.host)
@@ -122,6 +153,7 @@ struct RequestsTable: View {
         RequestRow(
             id: request.id,
             timestamp: request.timestamp,
+            process: request.process,
             host: request.host,
             port: request.port,
             protocolName: protocolName(for: request.protocol),

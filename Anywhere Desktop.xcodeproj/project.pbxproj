@@ -126,8 +126,8 @@
 		38E73E0D30A8B2FF00A787A5 /* Anywhere Widget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				38E73E1F30A8B30000A787A5 /* Exceptions for "Anywhere Widget" folder in "Anywhere Widget" target */,
 				D5A1C0DE0000000000000013 /* Exceptions for "Anywhere Widget" folder in "Anywhere" target */,
+				38E73E1F30A8B30000A787A5 /* Exceptions for "Anywhere Widget" folder in "Anywhere Widget" target */,
 			);
 			path = "Anywhere Widget";
 			sourceTree = "<group>";

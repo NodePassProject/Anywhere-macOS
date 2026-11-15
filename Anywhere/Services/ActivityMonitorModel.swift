@@ -22,6 +22,7 @@ final class ActivityMonitorModel {
 
         let id: UUID
         let timestamp: Date
+        let process: SourceProcess?
         let `protocol`: `Protocol`
         let host: String
         let port: UInt16
@@ -73,6 +74,7 @@ final class ActivityMonitorModel {
                 Request(
                     id: entry.id,
                     timestamp: Date(timeIntervalSinceReferenceDate: entry.timestamp),
+                    process: entry.process.map(SourceProcess.init),
                     protocol: Self.requestProtocol(for: entry),
                     host: entry.host,
                     port: entry.port,
