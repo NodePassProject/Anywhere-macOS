@@ -10,18 +10,11 @@ import UniformTypeIdentifiers
 import AnywhereCore
 import AnywhereData
 
-private enum ModulesPane: Hashable {
-    case module(UUID)
-    case routingRuleSet(moduleId: UUID, ruleSetId: UUID)
-    case mitmRuleSet(moduleId: UUID, ruleSetId: UUID)
+enum ModuleRuleSetReference: Hashable, Identifiable {
+    case routing(UUID)
+    case mitm(UUID)
 
-    var moduleId: UUID {
-        switch self {
-        case .module(let id): id
-        case .routingRuleSet(let moduleId, _): moduleId
-        case .mitmRuleSet(let moduleId, _): moduleId
-        }
-    }
+    var id: Self { self }
 }
 
 struct ModulesView: View {
@@ -30,8 +23,9 @@ struct ModulesView: View {
     @Environment(ModuleStore.self) private var moduleStore
     @Environment(MITMRuleSetStore.self) private var mitmRuleSetStore
 
-    @State private var selectedPane: ModulesPane?
-    @State private var collapsedModules: Set<UUID> = []
+    @State private var selectedModuleId: UUID?
+    @State private var editedRuleSet: ModuleRuleSetReference?
+    @State private var draftBeforeEditing: ModulesDraft?
     @State private var revision = 0
 
     @State private var draft = ModulesDraft()
@@ -46,9 +40,9 @@ struct ModulesView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            List(selection: $selectedPane) {
+            List(selection: $selectedModuleId) {
                 ForEach(draft.modules) { module in
-                    moduleRows(for: module)
+                    moduleLabel(for: module)
                 }
                 .onMove { source, destination in
                     draft.modules.move(fromOffsets: source, toOffset: destination)
@@ -57,13 +51,14 @@ struct ModulesView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 sidebarBar
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
                 detailSections
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .overlay {
                 if draft.modules.isEmpty {
                     ContentUnavailableView {
@@ -88,7 +83,7 @@ struct ModulesView: View {
             }
             .onAppear { loadInitial() }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
         .fileImporter(
             isPresented: $showFileImporter,
             allowedContentTypes: [UTType(filenameExtension: "amod") ?? .data]
@@ -119,31 +114,14 @@ struct ModulesView: View {
         } message: {
             Text(subscribeError ?? "")
         }
+        .sheet(item: $editedRuleSet) {
+            draftBeforeEditing = nil
+        } content: { ruleSet in
+            ruleSetEditor(for: ruleSet)
+        }
     }
 
     // MARK: - Sidebar
-
-    @ViewBuilder
-    private func moduleRows(for module: ModuleDraft) -> some View {
-        if module.ruleSetCount == 0 {
-            moduleLabel(for: module)
-        } else {
-            DisclosureGroup(isExpanded: isExpanded(module.id)) {
-                ForEach(module.routingRuleSets) { ruleSet in
-                    Label(ruleSet.name(fallback: String(localized: "Rule Set")), systemImage: "arrow.triangle.branch")
-                        .lineLimit(1)
-                        .tag(ModulesPane.routingRuleSet(moduleId: module.id, ruleSetId: ruleSet.id))
-                }
-                ForEach(module.module.mitmRuleSets) { ruleSet in
-                    Label(ruleSet.name, systemImage: "key.horizontal")
-                        .lineLimit(1)
-                        .tag(ModulesPane.mitmRuleSet(moduleId: module.id, ruleSetId: ruleSet.id))
-                }
-            } label: {
-                moduleLabel(for: module)
-            }
-        }
-    }
 
     private func moduleLabel(for module: ModuleDraft) -> some View {
         HStack(spacing: 10) {
@@ -151,22 +129,10 @@ struct ModulesView: View {
             Text(module.name(fallback: String(localized: "Module")))
                 .lineLimit(1)
         }
-        .tag(ModulesPane.module(module.id))
+        .tag(module.id)
         .contextMenu {
             Button("Delete", role: .destructive) {
-                remove(.module(module.id))
-            }
-        }
-    }
-
-    private func isExpanded(_ moduleId: UUID) -> Binding<Bool> {
-        Binding {
-            !collapsedModules.contains(moduleId)
-        } set: { isExpanded in
-            if isExpanded {
-                collapsedModules.remove(moduleId)
-            } else {
-                collapsedModules.insert(moduleId)
+                removeModule(module.id)
             }
         }
     }
@@ -202,8 +168,8 @@ struct ModulesView: View {
             .menuIndicator(.hidden)
             .fixedSize()
             Button {
-                if let selectedPane {
-                    remove(selectedPane)
+                if let selectedModuleId {
+                    removeModule(selectedModuleId)
                 }
             } label: {
                 Label("Delete", systemImage: "minus")
@@ -211,7 +177,7 @@ struct ModulesView: View {
                     .frame(width: 24, height: 22)
                     .contentShape(.rect)
             }
-            .disabled(!canRemoveSelection)
+            .disabled(selectedModule == nil)
             Spacer()
         }
         .font(.system(size: 12, weight: .semibold))
@@ -220,56 +186,91 @@ struct ModulesView: View {
         .padding(.vertical, 10)
     }
 
-    private var canRemoveSelection: Bool {
-        switch selectedPane {
-        case .module: selectedModule != nil
-        case .routingRuleSet, .mitmRuleSet: selectedModule?.wrappedValue.isSubscribed == false
-        case nil: false
-        }
-    }
-
     // MARK: - Detail
 
     @ViewBuilder
     private var detailSections: some View {
         if let module = selectedModule {
-            switch selectedPane {
-            case .routingRuleSet(_, let ruleSetId):
-                if let ruleSet = routingRuleSet(ruleSetId, in: module) {
-                    CustomRuleSetDetailView(
-                        name: ruleSet.name,
-                        rules: ruleSet.ruleDrafts,
-                        assignment: assignment(for: ruleSetId),
-                        isNameDisabled: module.wrappedValue.isSubscribed,
-                        isReadOnly: module.wrappedValue.isSubscribed
-                    )
-                    .id(ruleSetId)
+            let moduleId = module.wrappedValue.id
+            ModuleDetailView(
+                draft: module,
+                showsMITMDisabledNote: !mitmRuleSetStore.isEnabled,
+                assignment: assignment(for:),
+                edit: { edit($0) },
+                remove: { removeRuleSet($0, from: moduleId) },
+                update: isStored(moduleId) ? { try await update(moduleId) } : nil
+            )
+            .id(moduleId)
+        }
+    }
+
+    // MARK: - Rule Set Editor
+
+    private func ruleSetEditor(for reference: ModuleRuleSetReference) -> some View {
+        Form {
+            if let module = selectedModule {
+                switch reference {
+                case .routing(let ruleSetId):
+                    if let ruleSet = routingRuleSet(ruleSetId, in: module) {
+                        CustomRuleSetDetailView(
+                            name: ruleSet.name,
+                            rules: ruleSet.ruleDrafts,
+                            assignment: assignment(for: ruleSetId),
+                            isNameDisabled: module.wrappedValue.isSubscribed,
+                            isReadOnly: module.wrappedValue.isSubscribed
+                        )
+                    }
+                case .mitm(let ruleSetId):
+                    if let ruleSet = mitmRuleSet(ruleSetId, in: module) {
+                        MITMRuleSetDetailView(
+                            name: ruleSet.name,
+                            isEnabled: ruleSet.enabled,
+                            domainSuffixes: ruleSet.domainSuffixes,
+                            rules: ruleSet.rules,
+                            isNameDisabled: isStored(mitmRuleSet: ruleSetId, in: module.wrappedValue.id),
+                            isReadOnly: module.wrappedValue.isSubscribed,
+                            showsMITMDisabledNote: !mitmRuleSetStore.isEnabled
+                        )
+                        .id(revision)
+                    }
                 }
-            case .mitmRuleSet(_, let ruleSetId):
-                if let ruleSet = mitmRuleSet(ruleSetId, in: module) {
-                    MITMRuleSetDetailView(
-                        name: ruleSet.name,
-                        isEnabled: ruleSet.enabled,
-                        domainSuffixes: ruleSet.domainSuffixes,
-                        rules: ruleSet.rules,
-                        isNameDisabled: isStored(mitmRuleSet: ruleSetId, in: module.wrappedValue.id),
-                        isReadOnly: module.wrappedValue.isSubscribed,
-                        showsMITMDisabledNote: !mitmRuleSetStore.isEnabled
-                    )
-                    .id([ruleSetId.uuidString, String(revision)])
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 480, height: 440)
+        .toolbar {
+            if let module = selectedModule?.wrappedValue, !module.isSubscribed {
+                ToolbarItem(placement: .destructiveAction) {
+                    Button("Delete", role: .destructive) {
+                        removeRuleSet(reference, from: module.id)
+                    }
                 }
-            case .module, nil:
-                ModuleDetailView(
-                    draft: module,
-                    update: isStored(module.wrappedValue.id) ? { try await update(module.wrappedValue.id) } : nil
-                )
-                .id(module.wrappedValue.id)
+            }
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") {
+                    if let draftBeforeEditing {
+                        draft = draftBeforeEditing
+                    }
+                    editedRuleSet = nil
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") {
+                    editedRuleSet = nil
+                }
+                .keyboardShortcut(.defaultAction)
             }
         }
     }
 
+    private func edit(_ ruleSet: ModuleRuleSetReference, restoringOnCancel snapshot: ModulesDraft? = nil) {
+        draftBeforeEditing = snapshot ?? draft
+        editedRuleSet = ruleSet
+    }
+
     private var selectedModule: Binding<ModuleDraft>? {
-        guard let id = selectedPane?.moduleId,
+        guard let id = selectedModuleId,
               let current = draft.modules.first(where: { $0.id == id }) else { return nil }
         return Binding {
             draft.modules.first { $0.id == id } ?? current
@@ -322,49 +323,48 @@ struct ModulesView: View {
         for (ruleSetId, assignment) in routingSeeds where module.routingRuleSet(id: ruleSetId) != nil {
             draft.assignments[ruleSetId.uuidString] = assignment
         }
-        selectedPane = .module(module.id)
+        selectedModuleId = module.id
     }
 
     private func addRoutingRuleSet(to moduleId: UUID) {
         guard let index = draft.modules.firstIndex(where: { $0.id == moduleId }) else { return }
         let ruleSet = ModuleRoutingRuleSet(name: String(localized: "Rule Set"))
+        let snapshot = draft
         draft.modules[index].routingRuleSets.append(ModuleRoutingRuleSetDraft(ruleSet))
-        collapsedModules.remove(moduleId)
-        selectedPane = .routingRuleSet(moduleId: moduleId, ruleSetId: ruleSet.id)
+        edit(.routing(ruleSet.id), restoringOnCancel: snapshot)
     }
 
     private func addMITMRuleSet(to moduleId: UUID) {
         guard let index = draft.modules.firstIndex(where: { $0.id == moduleId }) else { return }
         let ruleSet = ModuleMITMRuleSet(name: String(localized: "Rule Set"))
+        let snapshot = draft
         draft.modules[index].module.mitmRuleSets.append(ruleSet)
-        collapsedModules.remove(moduleId)
-        selectedPane = .mitmRuleSet(moduleId: moduleId, ruleSetId: ruleSet.id)
+        edit(.mitm(ruleSet.id), restoringOnCancel: snapshot)
     }
 
-    private func remove(_ pane: ModulesPane) {
-        guard let index = draft.modules.firstIndex(where: { $0.id == pane.moduleId }) else { return }
-        switch pane {
-        case .module(let id):
-            for ruleSet in draft.modules[index].routingRuleSets {
-                draft.assignments[ruleSet.id.uuidString] = nil
-            }
-            draft.modules.remove(at: index)
-            if selectedPane?.moduleId == id {
-                selectedPane = draft.modules.first.map { .module($0.id) }
-            }
-        case .routingRuleSet(let moduleId, let ruleSetId):
-            guard !draft.modules[index].isSubscribed else { return }
+    private func removeModule(_ id: UUID) {
+        guard let index = draft.modules.firstIndex(where: { $0.id == id }) else { return }
+        for ruleSet in draft.modules[index].routingRuleSets {
+            draft.assignments[ruleSet.id.uuidString] = nil
+        }
+        draft.modules.remove(at: index)
+        if selectedModuleId == id {
+            selectedModuleId = draft.modules.first?.id
+        }
+    }
+
+    private func removeRuleSet(_ ruleSet: ModuleRuleSetReference, from moduleId: UUID) {
+        guard let index = draft.modules.firstIndex(where: { $0.id == moduleId }),
+              !draft.modules[index].isSubscribed else { return }
+        switch ruleSet {
+        case .routing(let ruleSetId):
             draft.modules[index].routingRuleSets.removeAll { $0.id == ruleSetId }
             draft.assignments[ruleSetId.uuidString] = nil
-            if selectedPane == pane {
-                selectedPane = .module(moduleId)
-            }
-        case .mitmRuleSet(let moduleId, let ruleSetId):
-            guard !draft.modules[index].isSubscribed else { return }
+        case .mitm(let ruleSetId):
             draft.modules[index].module.mitmRuleSets.removeAll { $0.id == ruleSetId }
-            if selectedPane == pane {
-                selectedPane = .module(moduleId)
-            }
+        }
+        if editedRuleSet == ruleSet {
+            editedRuleSet = nil
         }
     }
 
@@ -374,14 +374,15 @@ struct ModulesView: View {
         initialDraft.replaceModule(with: updated, storedAssignments: assignments, keepingEdits: false)
         draft.replaceModule(with: updated, storedAssignments: assignments, keepingEdits: true)
         revision += 1
-        if let selectedPane, selectedPane.moduleId == moduleId, selectedModule != nil {
-            switch selectedPane {
-            case .module:
+        draftBeforeEditing = nil
+        if selectedModuleId == moduleId {
+            switch editedRuleSet {
+            case .routing(let ruleSetId):
+                if updated.routingRuleSet(id: ruleSetId) == nil { editedRuleSet = nil }
+            case .mitm(let ruleSetId):
+                if updated.mitmRuleSet(id: ruleSetId) == nil { editedRuleSet = nil }
+            case nil:
                 break
-            case .routingRuleSet(_, let ruleSetId):
-                if updated.routingRuleSet(id: ruleSetId) == nil { self.selectedPane = .module(moduleId) }
-            case .mitmRuleSet(_, let ruleSetId):
-                if updated.mitmRuleSet(id: ruleSetId) == nil { self.selectedPane = .module(moduleId) }
             }
         }
     }
@@ -435,7 +436,7 @@ struct ModulesView: View {
     private func loadInitial() {
         draft = ModulesDraft(store: moduleStore)
         initialDraft = draft
-        selectedPane = draft.modules.first.map { .module($0.id) }
+        selectedModuleId = draft.modules.first?.id
     }
 
     private func save() {

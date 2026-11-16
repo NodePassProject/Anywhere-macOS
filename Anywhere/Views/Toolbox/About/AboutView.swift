@@ -43,7 +43,7 @@ struct AboutView: View {
             List(AboutPane.allCases, selection: $selectedPane) { pane in
                 TextWithColorfulIcon(title: pane.title, systemName: pane.symbol, foregroundStyle: .white, backgroundStyle: Color.gray.gradient)
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
@@ -55,6 +55,7 @@ struct AboutView: View {
                 }
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
@@ -64,7 +65,7 @@ struct AboutView: View {
                 }
             }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
     }
 
     @ViewBuilder

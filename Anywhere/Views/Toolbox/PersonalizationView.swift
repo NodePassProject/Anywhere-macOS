@@ -53,7 +53,7 @@ struct PersonalizationView: View {
             List(PersonalizationPane.allCases, selection: $selectedPane) { pane in
                 TextWithColorfulIcon(title: pane.title, systemName: pane.symbol, foregroundStyle: .white, backgroundStyle: pane.tint.gradient)
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
@@ -65,6 +65,7 @@ struct PersonalizationView: View {
                 }
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .toolbar {
                 if selectedPane == .theme {
                     ToolbarItem {
@@ -90,7 +91,7 @@ struct PersonalizationView: View {
             }
             .onAppear { loadInitial() }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
     }
 
     // MARK: - App Icon

@@ -71,7 +71,7 @@ struct MITMView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 sidebarBar
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
@@ -100,6 +100,7 @@ struct MITMView: View {
                 }
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -117,7 +118,7 @@ struct MITMView: View {
             }
             .onAppear { loadInitial() }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
         .fileImporter(
             isPresented: $showFileImporter,
             allowedContentTypes: [UTType(filenameExtension: "amrs") ?? .data]

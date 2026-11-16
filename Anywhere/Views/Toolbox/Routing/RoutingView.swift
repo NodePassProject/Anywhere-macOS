@@ -61,7 +61,7 @@ struct RoutingView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 sidebarBar
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
@@ -81,6 +81,7 @@ struct RoutingView: View {
                 }
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .toolbar {
                 if selectedRuleSet == nil {
                     ToolbarItem {
@@ -106,7 +107,7 @@ struct RoutingView: View {
             }
             .onAppear { loadInitial() }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
         .fileImporter(
             isPresented: $showFileImporter,
             allowedContentTypes: [UTType(filenameExtension: "arrs") ?? .data]
@@ -247,6 +248,22 @@ struct RoutingView: View {
             }
         }
         .disabled(draft.isGlobalMode)
+        if !draft.ruleSets.isEmpty {
+            Section {
+                ForEach(draft.ruleSets) { ruleSet in
+                    LabeledContent {
+                        AssignmentMenuButton(selection: assignment(for: ruleSet.id.uuidString))
+                    } label: {
+                        HStack(spacing: 10) {
+                            RuleSetIconView(iconLight: ruleSet.ruleSet.iconLight, iconDark: ruleSet.ruleSet.iconDark)
+                            Text(ruleSet.name(fallback: String(localized: "Rule Set")))
+                                .lineLimit(1)
+                        }
+                    }
+                }
+            }
+            .disabled(draft.isGlobalMode)
+        }
     }
 
     private func assignment(for ruleSetId: String) -> Binding<String?> {

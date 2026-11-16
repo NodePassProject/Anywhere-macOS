@@ -72,7 +72,7 @@ struct TunnelView: View {
             List(TunnelPane.allCases, selection: $selectedPane) { pane in
                 TextWithColorfulIcon(title: pane.title, systemName: pane.symbol, foregroundStyle: .white, backgroundStyle: Color.blue.gradient)
             }
-            .navigationSplitViewColumnWidth(210)
+            .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
@@ -84,6 +84,7 @@ struct TunnelView: View {
                 }
             }
             .formStyle(.grouped)
+            .sheetSplitViewDetailWidth()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -101,7 +102,7 @@ struct TunnelView: View {
             }
             .onAppear { loadInitial() }
         }
-        .frame(width: 680, height: 480)
+        .sheetSplitViewFrame()
     }
 
     @ViewBuilder

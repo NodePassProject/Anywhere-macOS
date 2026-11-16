@@ -11,6 +11,10 @@ import AnywhereData
 
 struct ModuleDetailView: View {
     @Binding var draft: ModuleDraft
+    var showsMITMDisabledNote = false
+    var assignment: (UUID) -> Binding<String?>
+    var edit: (ModuleRuleSetReference) -> Void
+    var remove: (ModuleRuleSetReference) -> Void
     var update: (() async throws -> Void)?
 
     @State private var isUpdating = false
@@ -75,6 +79,31 @@ struct ModuleDetailView: View {
                 }
             }
         }
+        if !draft.routingRuleSets.isEmpty {
+            Section("Routing Rule Sets") {
+                ForEach(draft.routingRuleSets) { ruleSet in
+                    ruleSetRow(.routing(ruleSet.id), name: ruleSet.name, systemImage: "arrow.triangle.branch") {
+                        AssignmentMenuButton(selection: assignment(ruleSet.id))
+                    }
+                }
+            }
+        }
+        if !draft.module.mitmRuleSets.isEmpty {
+            Section {
+                ForEach($draft.module.mitmRuleSets) { $ruleSet in
+                    ruleSetRow(.mitm(ruleSet.id), name: ruleSet.name, systemImage: "key.horizontal") {
+                        Toggle("Enable", isOn: $ruleSet.enabled)
+                            .labelsHidden()
+                    }
+                }
+            } header: {
+                Text("MITM Rule Sets")
+            } footer: {
+                if showsMITMDisabledNote {
+                    Text("MITM rule sets won't take effect until MITM is enabled.")
+                }
+            }
+        }
         if draft.ruleSetCount == 0 {
             Section {
                 Text("No Rule Sets")
@@ -82,6 +111,47 @@ struct ModuleDetailView: View {
                     .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    // MARK: - Rule Sets
+
+    private func ruleSetRow(
+        _ ruleSet: ModuleRuleSetReference,
+        name: String,
+        systemImage: String,
+        @ViewBuilder accessory: () -> some View
+    ) -> some View {
+        LabeledContent {
+            accessory()
+            Button("Details", systemImage: "info.circle") {
+                edit(ruleSet)
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                Text(Self.displayName(name))
+                    .lineLimit(1)
+            }
+        }
+        .contextMenu {
+            Button("Details") {
+                edit(ruleSet)
+            }
+            if !draft.isSubscribed {
+                Button("Delete", role: .destructive) {
+                    remove(ruleSet)
+                }
+            }
+        }
+    }
+
+    private static func displayName(_ name: String) -> String {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? String(localized: "Rule Set") : name
     }
 
     // MARK: - Parameters
