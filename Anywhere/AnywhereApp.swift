@@ -24,6 +24,7 @@ struct AnywhereApp: App {
     @State private var controlCenterService: ControlCenterService
     @State private var wifiNetworkMonitor: WiFiNetworkMonitor
     @State private var softwareUpdater: SoftwareUpdater
+    @State private var menuBarController: MenuBarController
 
     init() {
         var environment = AWCore.Environment.appGroup
@@ -54,6 +55,11 @@ struct AnywhereApp: App {
         _controlCenterService = State(initialValue: ControlCenterService(container: container, operations: operations))
         _wifiNetworkMonitor = State(initialValue: wifiNetworkMonitor)
         _softwareUpdater = State(initialValue: SoftwareUpdater())
+        _menuBarController = State(initialValue: MenuBarController(
+            container: container,
+            operations: operations,
+            activator: provider.systemExtensionActivator
+        ))
     }
 
     var body: some Scene {
@@ -81,15 +87,6 @@ struct AnywhereApp: App {
         }
         .defaultSize(Self.defaultWindowSize)
         .handlesExternalEvents(matching: [])
-
-        MenuBarExtra {
-            MenuBarMenu()
-                .modifier(appEnvironment)
-        } label: {
-            MenuBarLabel()
-                .environment(container.tunnel)
-        }
-        .menuBarExtraStyle(.menu)
     }
 
     private static let defaultWindowSize = CGSize(width: 960, height: 600)
@@ -111,6 +108,10 @@ struct AnywhereApp: App {
 private final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppIcon.current.apply()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
     }
 }
 
