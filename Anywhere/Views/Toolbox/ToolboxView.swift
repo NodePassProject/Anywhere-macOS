@@ -52,6 +52,7 @@ struct ToolboxView: View {
             .padding(.horizontal, FloatingPageSwitcher.Metrics.contentInset)
             .frame(maxWidth: .infinity)
         }
+        .scrollIndicators(.never)
         .onAppear {
             coreStatus = CoreStatus()
             if presentedTool == .diagnosis {

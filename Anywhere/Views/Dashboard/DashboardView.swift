@@ -41,7 +41,8 @@ struct DashboardView: View {
                         .frame(maxWidth: .infinity, minHeight: viewportHeight)
                 }
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
-                .transition(.blurReplace)
+                .scrollIndicators(.never)
+                .transition(.blurFade)
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
                 } action: { height in

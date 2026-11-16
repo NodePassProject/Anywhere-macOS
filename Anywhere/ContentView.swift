@@ -20,7 +20,7 @@ struct ContentView: View {
             page
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(selectedPage)
-                .transition(.blurReplace)
+                .transition(.blurFade)
         }
         .animation(.smooth(duration: 0.3), value: selectedPage)
         .overlay(alignment: .leading) {
