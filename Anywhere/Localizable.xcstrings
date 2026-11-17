@@ -12056,60 +12056,60 @@
         }
       }
     },
-    "New Chain" : {
+    "New Chain…" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سلسلة جديدة"
+            "value" : "سلسلة جديدة…"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Chain"
+            "value" : "New Chain…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nueva cadena"
+            "value" : "Nueva cadena…"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زنجیره جدید"
+            "value" : "زنجیره جدید…"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Новая цепочка"
+            "value" : "Новая цепочка…"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni Zincir"
+            "value" : "Yeni Zincir…"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuỗi mới"
+            "value" : "Chuỗi mới…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新建链式代理"
+            "value" : "新建链式代理…"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新增代理鏈"
+            "value" : "新增代理鏈…"
           }
         }
       }
@@ -14738,6 +14738,7 @@
       }
     },
     "Proxy Type" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

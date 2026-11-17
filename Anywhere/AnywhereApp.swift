@@ -44,7 +44,13 @@ struct AnywhereApp: App {
         AppDependencyManager.shared.add(dependency: operations)
         AppDependencyManager.shared.add(dependency: settings)
 
-        Task { await CloudSync.shared.start { keys in await operations.reload(keys) } }
+        Task {
+            await CloudSync.shared.start { keys in
+                await operations.reload(keys)
+            } onFetchCompleted: {
+                await operations.cloudFetchDidComplete()
+            }
+        }
 
         _settings = State(initialValue: settings)
         _mitmCertificateController = State(initialValue: MITMCertificateController())
@@ -80,6 +86,13 @@ struct AnywhereApp: App {
                 .disabled(!softwareUpdater.canCheckForUpdates)
             }
         }
+
+        Window("Proxies", id: ProxiesView.windowID) {
+            ProxiesView()
+                .modifier(appEnvironment)
+        }
+        .defaultSize(width: 860, height: 560)
+        .handlesExternalEvents(matching: [])
 
         Window("Activity Monitor", id: ActivityMonitorView.windowID) {
             ActivityMonitorView()

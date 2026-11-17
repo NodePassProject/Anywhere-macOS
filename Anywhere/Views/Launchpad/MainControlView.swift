@@ -14,16 +14,10 @@ struct MainControlView: View {
     @Environment(Operations.self) private var operations
     @Environment(TunnelController.self) private var tunnelController
     @Environment(SystemExtensionActivator.self) private var activator
-    @Environment(ProxySelection.self) private var proxySelection
-    @Environment(LatencyCenter.self) private var latencyCenter
     @Environment(ConfigurationStore.self) private var configurationStore
-    @Environment(ChainStore.self) private var chainStore
-    @Environment(GroupStore.self) private var groupStore
-    @Environment(SubscriptionStore.self) private var subscriptionStore
 
     let connectionEffectsEnabled: Bool
 
-    @State private var showingProxiesView = false
     @State private var showingAddSheet = false
 
     private var isLoading: Bool { !configurationStore.isLoaded }
@@ -77,27 +71,12 @@ struct MainControlView: View {
                 }
             }
 
-            ConfigurationCapsule(
-                isConnected: isConnected,
-                showingProxiesPage: $showingProxiesView,
-                showingAddSheet: $showingAddSheet
-            )
-            .frame(maxWidth: 420)
+            ConfigurationCapsule(showingAddSheet: $showingAddSheet)
+                .frame(maxWidth: 420)
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 24)
         .animation(connectionEffectsEnabled ? Animation.bouncy : nil, value: isConnected)
-        .sheet(isPresented: $showingProxiesView) {
-            ProxiesView()
-                .environment(operations)
-                .environment(tunnelController)
-                .environment(proxySelection)
-                .environment(latencyCenter)
-                .environment(configurationStore)
-                .environment(chainStore)
-                .environment(groupStore)
-                .environment(subscriptionStore)
-        }
         .sheet(isPresented: $showingAddSheet) {
             ImportProxyView()
                 .environment(operations)
@@ -197,9 +176,8 @@ private struct PowerButton: View {
 private struct ConfigurationCapsule: View {
     @Environment(ProxySelection.self) private var selection
     @Environment(ConfigurationStore.self) private var configurationStore
+    @Environment(\.openWindow) private var openWindow
 
-    let isConnected: Bool
-    @Binding var showingProxiesPage: Bool
     @Binding var showingAddSheet: Bool
 
     var body: some View {
@@ -214,7 +192,7 @@ private struct ConfigurationCapsule: View {
 
     private func selectedCapsule(_ configuration: ProxyConfiguration) -> some View {
         Button {
-            showingProxiesPage = true
+            openWindow(id: ProxiesView.windowID)
         } label: {
             ProminentCapsule {
                 HStack {

@@ -11,12 +11,31 @@ import UniformTypeIdentifiers
 import AnywhereCore
 import AnywhereData
 
-private enum ProxyType: String {
-    case servers, chains
+private enum SidebarItem: Hashable {
+    case servers
+    case chains
+    case group(UUID)
+    case subscription(UUID)
+}
+
+private struct ServerSection: Identifiable {
+    let id: String
+    var group: ProxyGroup?
+    var subscription: Subscription?
+    let items: [ProxyListItem]
+}
+
+private struct ChainSection: Identifiable {
+    let id: String
+    var group: ProxyGroup?
+    let items: [ChainListItem]
 }
 
 struct ProxiesView: View {
-    @Environment(\.dismiss) private var dismiss
+    static let windowID = "proxies"
+
+    private static let chainSymbol = "point.bottomleft.forward.to.point.topright.scurvepath"
+
     @Environment(Operations.self) private var operations
     @Environment(ProxySelection.self) private var proxySelection
     @Environment(LatencyCenter.self) private var latencyCenter
@@ -38,8 +57,8 @@ struct ProxiesView: View {
         }
     }
 
-    @State private var proxyType: ProxyType = AWCore.getProxiesPageProxyType().flatMap(ProxyType.init(rawValue:)) ?? .servers
-    @State private var expandedContainerIds: Set<UUID> = []
+    @State private var sidebarSelection: SidebarItem? = AWCore.getProxiesPageProxyType() == "chains" ? .chains : .servers
+    @State private var searchText = ""
 
     @State private var showingImportSheet = false
     @State private var showingFileImporter = false
@@ -74,6 +93,11 @@ struct ProxiesView: View {
         return chainCoordinator.models.filter { !grouped.contains($0.id) }
     }
 
+    private var listedServerCount: Int {
+        let subscriptionIds = Set(subscriptionStore.subscriptions.map(\.id))
+        return coordinator.models.count { $0.subscriptionId.map(subscriptionIds.contains) ?? true }
+    }
+
     private func items(for subscription: Subscription) -> [ProxyListItem] {
         coordinator.models.filter { $0.subscriptionId == subscription.id }
     }
@@ -86,25 +110,131 @@ struct ProxiesView: View {
         group.memberIds.compactMap { chainCoordinator.model(for: $0) }
     }
 
-    private var isEmpty: Bool {
-        switch proxyType {
-        case .servers: configurationStore.configurations.isEmpty && serverGroups.isEmpty
-        case .chains: chainCoordinator.models.isEmpty && chainGroups.isEmpty
+    // MARK: - Current Selection
+
+    private var activeItem: SidebarItem {
+        switch sidebarSelection {
+        case .group(let id)? where activeGroup(id) == nil: .servers
+        case .subscription(let id)? where activeSubscription(id) == nil: .servers
+        case let item?: item
+        case nil: .servers
         }
     }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            header
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-            Divider()
-            content
-            Divider()
-            footer
-                .padding(12)
+    private func activeGroup(_ id: UUID) -> ProxyGroup? {
+        serverGroups.first { $0.id == id } ?? chainGroups.first { $0.id == id }
+    }
+
+    private func activeSubscription(_ id: UUID) -> Subscription? {
+        subscriptionStore.subscriptions.first { $0.id == id }
+    }
+
+    private var currentGroup: ProxyGroup? {
+        if case .group(let id) = activeItem { activeGroup(id) } else { nil }
+    }
+
+    private var currentSubscription: Subscription? {
+        if case .subscription(let id) = activeItem { activeSubscription(id) } else { nil }
+    }
+
+    private var showsChains: Bool {
+        switch activeItem {
+        case .chains: true
+        case .group: currentGroup?.kind == .chains
+        case .servers, .subscription: false
         }
-        .frame(width: 540, height: 580)
+    }
+
+    private var isOverview: Bool {
+        activeItem == .servers || activeItem == .chains
+    }
+
+    private var query: String {
+        searchText.trimmingCharacters(in: .whitespaces)
+    }
+
+    private func matching(_ items: [ProxyListItem]) -> [ProxyListItem] {
+        let query = query
+        guard !query.isEmpty else { return items }
+        return items.filter {
+            $0.name.localizedCaseInsensitiveContains(query) || $0.protocolName.localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    private func matching(_ items: [ChainListItem]) -> [ChainListItem] {
+        let query = query
+        guard !query.isEmpty else { return items }
+        return items.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    private var serverSections: [ServerSection] {
+        let sections: [ServerSection] = switch activeItem {
+        case .servers:
+            [ServerSection(id: "standalone", items: matching(standaloneItems))]
+            + serverGroups.map {
+                ServerSection(id: $0.id.uuidString, group: $0, items: matching(serverMembers(of: $0)))
+            }
+            + subscriptionStore.subscriptions.map {
+                ServerSection(id: $0.id.uuidString, subscription: $0, items: matching(items(for: $0)))
+            }
+        case .group:
+            currentGroup.map {
+                [ServerSection(id: $0.id.uuidString, group: $0, items: matching(serverMembers(of: $0)))]
+            } ?? []
+        case .subscription:
+            currentSubscription.map {
+                [ServerSection(id: $0.id.uuidString, subscription: $0, items: matching(items(for: $0)))]
+            } ?? []
+        case .chains:
+            []
+        }
+        return sections.filter { !$0.items.isEmpty }
+    }
+
+    private var chainSections: [ChainSection] {
+        let sections: [ChainSection] = switch activeItem {
+        case .chains:
+            [ChainSection(id: "ungrouped", items: matching(ungroupedChainItems))]
+            + chainGroups.map {
+                ChainSection(id: $0.id.uuidString, group: $0, items: matching(chainMembers(of: $0)))
+            }
+        case .group:
+            currentGroup.map {
+                [ChainSection(id: $0.id.uuidString, group: $0, items: matching(chainMembers(of: $0)))]
+            } ?? []
+        case .servers, .subscription:
+            []
+        }
+        return sections.filter { !$0.items.isEmpty }
+    }
+
+    private var title: String {
+        switch activeItem {
+        case .servers: String(localized: "Servers")
+        case .chains: String(localized: "Chains")
+        case .group: currentGroup?.name ?? ""
+        case .subscription: currentSubscription?.name ?? ""
+        }
+    }
+
+    private var subtitle: String {
+        guard !showsChains else { return "" }
+        let count = serverSections.reduce(0) { $0 + $1.items.count }
+        return String(localized: "\(count) proxies")
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            sidebar
+                .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+        } detail: {
+            detail
+                .navigationTitle(title)
+                .navigationSubtitle(subtitle)
+                .toolbar { toolbar }
+        }
+        .searchable(text: $searchText, placement: .toolbar)
+        .frame(minWidth: 660, minHeight: 400)
         .sheet(isPresented: $showingImportSheet) {
             ImportProxyView()
                 .environment(operations)
@@ -136,7 +266,7 @@ struct ProxiesView: View {
             .environment(subscriptionStore)
         }
         .sheet(isPresented: $showingGroupAddSheet) {
-            GroupEditorView(kind: proxyType == .servers ? .servers : .chains) { group in
+            GroupEditorView(kind: showsChains ? .chains : .servers) { group in
                 operations.groups.add(group)
             }
             .environment(configurationStore)
@@ -189,264 +319,329 @@ struct ProxiesView: View {
         } message: {
             Text("A proxy chain needs at least 2 proxies.")
         }
-        .onChange(of: proxyType) { _, newValue in
-            AWCore.setProxiesPageProxyType(newValue.rawValue)
+        .onChange(of: showsChains) { _, showsChains in
+            AWCore.setProxiesPageProxyType(showsChains ? "chains" : "servers")
         }
-        .onAppear { expandSelectedContainer() }
     }
 
-    // MARK: - Header
+    // MARK: - Sidebar
 
-    private var header: some View {
-        HStack(spacing: 12) {
-            Picker("Proxy Type", selection: $proxyType) {
-                Text("Servers").tag(ProxyType.servers)
-                Text("Chains").tag(ProxyType.chains)
+    private var sidebar: some View {
+        List(selection: $sidebarSelection) {
+            Section {
+                Label("Servers", systemImage: "server.rack")
+                    .badge(listedServerCount)
+                    .tag(SidebarItem.servers)
+                Label("Chains", systemImage: Self.chainSymbol)
+                    .badge(chainStore.chains.count)
+                    .tag(SidebarItem.chains)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
+            if !serverGroups.isEmpty {
+                Section("Server Groups") {
+                    ForEach(serverGroups) { group in
+                        groupSidebarRow(group, count: serverMembers(of: group).count)
+                    }
+                }
+            }
+            if !chainGroups.isEmpty {
+                Section("Chain Groups") {
+                    ForEach(chainGroups) { group in
+                        groupSidebarRow(group, count: chainMembers(of: group).count)
+                    }
+                }
+            }
+            if !subscriptionStore.subscriptions.isEmpty {
+                Section("Subscriptions") {
+                    ForEach(subscriptionStore.subscriptions) { subscription in
+                        subscriptionSidebarRow(subscription)
+                    }
+                }
+            }
+        }
+        .listStyle(.sidebar)
+    }
 
-            Spacer()
+    private func groupSidebarRow(_ group: ProxyGroup, count: Int) -> some View {
+        Label(group.name, systemImage: "folder")
+            .lineLimit(1)
+            .badge(count)
+            .tag(SidebarItem.group(group.id))
+            .contextMenu { groupActions(group) }
+    }
 
+    private func subscriptionSidebarRow(_ subscription: Subscription) -> some View {
+        Label {
+            HStack(spacing: 6) {
+                Text(subscription.name)
+                    .lineLimit(1)
+                if updatingSubscriptionIds.contains(subscription.id) {
+                    ProgressView()
+                        .controlSize(.mini)
+                }
+            }
+        } icon: {
+            SubscriptionIconView(iconLight: subscription.iconLight, iconDark: subscription.iconDark)
+        }
+        .badge(items(for: subscription).count)
+        .tag(SidebarItem.subscription(subscription.id))
+        .contextMenu { subscriptionActions(subscription) }
+    }
+
+    @ViewBuilder
+    private func groupActions(_ group: ProxyGroup) -> some View {
+        Button("Edit…", systemImage: "pencil") {
+            groupToEdit = group
+        }
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            operations.groups.delete(group)
+        }
+    }
+
+    @ViewBuilder
+    private func subscriptionActions(_ subscription: Subscription) -> some View {
+        Button("Edit…", systemImage: "pencil") {
+            subscriptionToEdit = subscription
+        }
+        Button("Update", systemImage: "arrow.clockwise") {
+            updateSubscription(subscription)
+        }
+        .disabled(updatingSubscriptionIds.contains(subscription.id))
+        Button("Copy Link", systemImage: "doc.on.doc") {
+            copyToPasteboard(subscription.url)
+        }
+        Divider()
+        Button("Delete", systemImage: "trash", role: .destructive) {
+            operations.subscriptions.delete(subscription)
+        }
+    }
+
+    // MARK: - Toolbar
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem {
             Button("Test Latency", systemImage: "gauge.with.dots.needle.67percent", action: testVisibleLatencies)
                 .help("Test Latency")
-                .disabled(isEmpty)
-
-            switch proxyType {
-            case .servers:
-                Menu {
-                    Button("Import from Link…", systemImage: "link") {
-                        showingImportSheet = true
-                    }
-                    Button("Import from File…", systemImage: "folder") {
-                        showingFileImporter = true
-                    }
-                    Button("Enter Manually…", systemImage: "square.and.pencil") {
-                        showingManualAddSheet = true
-                    }
-                } label: {
-                    Label("Add", systemImage: "plus")
+                .disabled(serverSections.isEmpty && chainSections.isEmpty)
+        }
+        ToolbarItem {
+            Menu("Add", systemImage: "plus") {
+                Button("Import from Link…", systemImage: "link") {
+                    showingImportSheet = true
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
-                .help("Add Proxy")
-            case .chains:
-                Button("Add", systemImage: "plus") {
-                    if configurationStore.configurations.count < 2 {
-                        showingNotEnoughProxiesAlert = true
-                    } else {
-                        showingChainAddSheet = true
-                    }
+                Button("Import from File…", systemImage: "folder") {
+                    showingFileImporter = true
                 }
-                .help("New Chain")
-            }
-
-            Menu {
+                Button("Enter Manually…", systemImage: "square.and.pencil") {
+                    showingManualAddSheet = true
+                }
+                Divider()
+                Button("New Chain…", systemImage: Self.chainSymbol, action: addChain)
                 Button("New Group…", systemImage: "folder.badge.plus") {
                     showingGroupAddSheet = true
+                }
+            }
+            .menuIndicator(.hidden)
+            .help("Add")
+        }
+        ToolbarItem {
+            Menu("More", systemImage: "ellipsis") {
+                if let currentGroup {
+                    groupActions(currentGroup)
+                    Divider()
+                }
+                if let currentSubscription {
+                    subscriptionActions(currentSubscription)
+                    Divider()
                 }
                 Button("Reorder…", systemImage: "arrow.up.arrow.down") {
                     showingReorderSheet = true
                 }
-                if proxyType == .servers, !subscriptionStore.subscriptions.isEmpty {
-                    Divider()
+                if !subscriptionStore.subscriptions.isEmpty {
                     Button("Update Subscriptions", systemImage: "arrow.clockwise", action: updateAllSubscriptions)
                         .disabled(!updatingSubscriptionIds.isEmpty)
                 }
-            } label: {
-                Label("More", systemImage: "ellipsis.circle")
             }
-            .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .fixedSize()
+            .help("More")
         }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
+    }
+
+    private func addChain() {
+        if configurationStore.configurations.count < 2 {
+            showingNotEnoughProxiesAlert = true
+        } else {
+            showingChainAddSheet = true
+        }
     }
 
     private func testVisibleLatencies() {
-        switch proxyType {
-        case .servers:
-            let liveSubscriptionIds = Set(subscriptionStore.subscriptions.map(\.id))
-            let hiddenGroupMemberIds = Set(serverGroups.filter { !expandedContainerIds.contains($0.id) }.flatMap(\.memberIds))
-            let visible = configurationStore.configurations.filter { configuration in
-                guard let subscriptionId = configuration.subscriptionId else {
-                    return !hiddenGroupMemberIds.contains(configuration.id)
-                }
-                return liveSubscriptionIds.contains(subscriptionId) && expandedContainerIds.contains(subscriptionId)
-            }
-            operations.latency.testAll(visible)
-        case .chains:
-            let hiddenChainIds = Set(chainGroups.filter { !expandedContainerIds.contains($0.id) }.flatMap(\.memberIds))
-            operations.latency.testChains(chainStore.chains.filter { !hiddenChainIds.contains($0.id) })
+        if showsChains {
+            let visible = Set(chainSections.flatMap(\.items).map(\.id))
+            operations.latency.testChains(chainStore.chains.filter { visible.contains($0.id) })
+        } else {
+            let visible = Set(serverSections.flatMap(\.items).map(\.id))
+            operations.latency.testAll(configurationStore.configurations.filter { visible.contains($0.id) })
         }
     }
 
-    // MARK: - Content
+    // MARK: - Detail
 
-    private var content: some View {
-        List {
-            switch proxyType {
-            case .servers:
-                if !standaloneItems.isEmpty {
-                    Section {
-                        ForEach(standaloneItems) { proxyRow($0) }
-                    }
-                }
-                ForEach(serverGroups) { group in
-                    let members = serverMembers(of: group)
-                    Section {
-                        if expandedContainerIds.contains(group.id) {
-                            ForEach(members) { proxyRow($0, group: group) }
+    @ViewBuilder
+    private var detail: some View {
+        if showsChains {
+            let sections = chainSections
+            if sections.isEmpty {
+                emptyState
+            } else {
+                cardGrid(minimumCardWidth: 260) {
+                    ForEach(sections) { section in
+                        Section {
+                            ForEach(section.items) { chainCard($0, group: section.group) }
+                        } header: {
+                            if isOverview, let group = section.group {
+                                groupSectionHeader(group, count: section.items.count)
+                            }
                         }
-                    } header: {
-                        groupHeader(group, count: members.count)
                     }
                 }
-                ForEach(subscriptionStore.subscriptions) { subscription in
-                    let items = items(for: subscription)
-                    Section {
-                        if expandedContainerIds.contains(subscription.id) {
-                            ForEach(items) { proxyRow($0) }
+            }
+        } else {
+            let sections = serverSections
+            if sections.isEmpty {
+                emptyState
+            } else {
+                cardGrid(minimumCardWidth: 200) {
+                    ForEach(sections) { section in
+                        Section {
+                            ForEach(section.items) { proxyCard($0, group: section.group) }
+                        } header: {
+                            serverSectionHeader(section)
                         }
-                    } header: {
-                        subscriptionHeader(subscription, count: items.count)
-                    }
-                }
-            case .chains:
-                if !ungroupedChainItems.isEmpty {
-                    Section {
-                        ForEach(ungroupedChainItems) { chainRow($0) }
-                    }
-                }
-                ForEach(chainGroups) { group in
-                    let members = chainMembers(of: group)
-                    Section {
-                        if expandedContainerIds.contains(group.id) {
-                            ForEach(members) { chainRow($0, group: group) }
-                        }
-                    } header: {
-                        groupHeader(group, count: members.count)
                     }
                 }
             }
         }
-        .listStyle(.inset)
     }
 
-    // MARK: - Containers
+    private func cardGrid(minimumCardWidth: CGFloat, @ViewBuilder content: () -> some View) -> some View {
+        ScrollView {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: minimumCardWidth, maximum: 360), spacing: 10)],
+                alignment: .leading,
+                spacing: 10,
+                content: content
+            )
+            .padding(16)
+        }
+    }
 
-    private func expandSelectedContainer() {
-        if let chainId = proxySelection.selectedChainId {
-            if let group = groupStore.group(containing: chainId, kind: .chains) {
-                expandedContainerIds.insert(group.id)
+    @ViewBuilder
+    private func serverSectionHeader(_ section: ServerSection) -> some View {
+        if isOverview {
+            if let group = section.group {
+                groupSectionHeader(group, count: section.items.count)
+            } else if let subscription = section.subscription {
+                sectionHeader(target: .subscription(subscription.id), name: subscription.name, count: section.items.count) {
+                    SubscriptionIconView(iconLight: subscription.iconLight, iconDark: subscription.iconDark)
+                } accessory: {
+                    subscriptionStatus(subscription)
+                }
             }
-        } else if let configuration = proxySelection.selectedConfiguration {
-            if let subscriptionId = configuration.subscriptionId {
-                expandedContainerIds.insert(subscriptionId)
-            } else if let group = groupStore.group(containing: configuration.id, kind: .servers) {
-                expandedContainerIds.insert(group.id)
+        } else if let subscription = section.subscription, subscription.showsStatus(isUpdating: updatingSubscriptionIds.contains(subscription.id)) {
+            HStack {
+                subscriptionStatus(subscription)
+                Spacer(minLength: 0)
             }
         }
     }
 
-    private func containerHeader(
-        id: UUID,
+    private func groupSectionHeader(_ group: ProxyGroup, count: Int) -> some View {
+        sectionHeader(target: .group(group.id), name: group.name, count: count) {
+            Image(systemName: "folder")
+                .frame(width: 16, height: 16)
+        } accessory: {
+            EmptyView()
+        }
+    }
+
+    private func sectionHeader(
+        target: SidebarItem,
+        name: String,
         count: Int,
-        @ViewBuilder title: () -> some View,
-        @ViewBuilder actions: () -> some View
+        @ViewBuilder icon: () -> some View,
+        @ViewBuilder accessory: () -> some View
     ) -> some View {
-        let isExpanded = expandedContainerIds.contains(id)
-        let actions = actions()
-        return HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Button {
-                withAnimation {
-                    if isExpanded {
-                        expandedContainerIds.remove(id)
-                    } else {
-                        expandedContainerIds.insert(id)
-                    }
-                }
+                sidebarSelection = target
             } label: {
                 HStack(spacing: 6) {
+                    icon()
+                        .foregroundStyle(.secondary)
+                    Text(name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(count, format: .number)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.bold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .frame(width: 10)
-                    title()
-                    Spacer(minLength: 0)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            Text(count, format: .number)
-                .foregroundStyle(.secondary)
-            Menu {
-                actions
-            } label: {
-                Image(systemName: "ellipsis.circle")
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
+            Spacer(minLength: 0)
+            accessory()
         }
-        .textCase(nil)
-        .contextMenu { actions }
+        .padding(.top, 10)
     }
 
-    private func groupHeader(_ group: ProxyGroup, count: Int) -> some View {
-        containerHeader(id: group.id, count: count) {
-            Image(systemName: "folder")
-                .frame(width: 16, height: 16)
-            Text(group.name)
-                .lineLimit(1)
-        } actions: {
-            Button("Edit…", systemImage: "pencil") {
-                groupToEdit = group
+    private func subscriptionStatus(_ subscription: Subscription) -> some View {
+        HStack(spacing: 8) {
+            if updatingSubscriptionIds.contains(subscription.id) {
+                ProgressView()
+                    .controlSize(.mini)
             }
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                operations.groups.delete(group)
-            }
+            SubscriptionUsageView(subscription: subscription)
         }
     }
 
-    private func subscriptionHeader(_ subscription: Subscription, count: Int) -> some View {
-        containerHeader(id: subscription.id, count: count) {
-            SubscriptionIconView(iconLight: subscription.iconLight, iconDark: subscription.iconDark)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(subscription.name)
-                        .lineLimit(1)
-                    if updatingSubscriptionIds.contains(subscription.id) {
-                        ProgressView()
-                            .controlSize(.mini)
-                    }
-                }
-                if expandedContainerIds.contains(subscription.id) {
-                    SubscriptionUsageView(subscription: subscription)
+    @ViewBuilder
+    private var emptyState: some View {
+        if !query.isEmpty {
+            ContentUnavailableView.search(text: query)
+        } else if let group = currentGroup {
+            ContentUnavailableView {
+                Label(group.name, systemImage: "folder")
+            } actions: {
+                Button("Edit…") {
+                    groupToEdit = group
                 }
             }
-        } actions: {
-            Button("Edit…", systemImage: "pencil") {
-                subscriptionToEdit = subscription
+        } else if showsChains {
+            ContentUnavailableView {
+                Label("Chains", systemImage: Self.chainSymbol)
+            } description: {
+                Text("A proxy chain needs at least 2 proxies.")
+            } actions: {
+                Button("New Chain…", action: addChain)
             }
-            Button("Update", systemImage: "arrow.clockwise") {
-                updateSubscription(subscription)
-            }
-            .disabled(updatingSubscriptionIds.contains(subscription.id))
-            Button("Copy Link", systemImage: "doc.on.doc") {
-                copyToPasteboard(subscription.url)
-            }
-            Divider()
-            Button("Delete", systemImage: "trash", role: .destructive) {
-                operations.subscriptions.delete(subscription)
+        } else {
+            ContentUnavailableView {
+                Label("No Proxies", systemImage: "server.rack")
+            } description: {
+                Text("Supports proxy, subscription and Clash links")
+            } actions: {
+                Button("Import from Link…") {
+                    showingImportSheet = true
+                }
             }
         }
     }
 
-    // MARK: - Rows
+    // MARK: - Cards
 
     private func configuration(_ id: UUID) -> ProxyConfiguration? {
         configurationStore.configurations.first { $0.id == id }
@@ -456,49 +651,12 @@ struct ProxiesView: View {
         chainStore.chains.first { $0.id == id }
     }
 
-    private func proxyRow(_ item: ProxyListItem, group: ProxyGroup? = nil) -> some View {
-        Button {
+    private func proxyCard(_ item: ProxyListItem, group: ProxyGroup?) -> some View {
+        ProxyCard(item: item) {
             if let configuration = configuration(item.id) { operations.selection.select(configuration) }
-        } label: {
-            HStack(spacing: 10) {
-                selectionMark(item.isSelected)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .fontWeight(item.isSelected ? .semibold : .regular)
-                        .lineLimit(1)
-                    HStack(spacing: 4) {
-                        TagBadge(text: item.protocolName, color: .blue)
-                        if let networkTag = item.networkTag {
-                            TagBadge(text: networkTag, color: .green)
-                        }
-                        if let transportLayerTag = item.transportLayerTag {
-                            TagBadge(text: transportLayerTag, color: .teal)
-                        }
-                        if let securityLayerTag = item.securityLayerTag {
-                            TagBadge(text: securityLayerTag, color: .orange)
-                        }
-                        if item.isVision {
-                            TagBadge(text: "Vision", color: .purple)
-                        }
-                        if item.isMorph {
-                            TagBadge(text: "Morph", color: .indigo)
-                        }
-                        if item.isTsumux {
-                            TagBadge(text: "Tsumux", color: .pink)
-                        }
-                    }
-                }
-                Spacer()
-                LatencyLabel(latency: item.latency)
-                    .onTapGesture {
-                        if let configuration = configuration(item.id) { operations.latency.test(configuration) }
-                    }
-            }
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
+        } testLatency: {
+            if let configuration = configuration(item.id) { operations.latency.test(configuration) }
         }
-        .buttonStyle(.plain)
-        .listRowBackground(rowBackground(item.isSelected))
         .contextMenu {
             if group == nil, item.subscriptionId == nil, !serverGroups.isEmpty {
                 addToGroupMenu(item.id, groups: serverGroups)
@@ -524,54 +682,13 @@ struct ProxiesView: View {
         }
     }
 
-    private func chainRow(_ item: ChainListItem, group: ProxyGroup? = nil) -> some View {
-        Button {
+    private func chainCard(_ item: ChainListItem, group: ProxyGroup?) -> some View {
+        ChainCard(item: item) {
             guard item.isValid, let chain = chain(item.id) else { return }
             operations.selection.selectChain(chain, configurations: configurationStore.configurations)
-        } label: {
-            HStack(spacing: 10) {
-                selectionMark(item.isSelected)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .fontWeight(item.isSelected ? .semibold : .regular)
-                        .lineLimit(1)
-                    if item.isValid {
-                        HStack(spacing: 4) {
-                            ForEach(Array(item.proxyNames.enumerated()), id: \.offset) { index, proxyName in
-                                if index > 0 {
-                                    Image(systemName: "arrow.right")
-                                        .font(.system(size: 8))
-                                }
-                                Text(proxyName)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    } else {
-                        Text("Invalid chain — some proxies are missing")
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                    }
-                    Text(item.infoText)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
-                }
-                Spacer()
-                if item.isValid {
-                    LatencyLabel(latency: item.latency)
-                        .onTapGesture {
-                            if let chain = chain(item.id) { operations.latency.testChain(chain) }
-                        }
-                }
-            }
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
+        } testLatency: {
+            if let chain = chain(item.id) { operations.latency.testChain(chain) }
         }
-        .buttonStyle(.plain)
-        .opacity(item.isValid ? 1 : 0.6)
-        .listRowBackground(rowBackground(item.isSelected))
         .contextMenu {
             if group == nil, !chainGroups.isEmpty {
                 addToGroupMenu(item.id, groups: chainGroups)
@@ -609,32 +726,6 @@ struct ProxiesView: View {
     private func removeFromGroupButton(_ memberId: UUID, group: ProxyGroup) -> some View {
         Button("Remove from Group", systemImage: "folder.badge.minus") {
             operations.groups.removeMember(memberId, from: group.id)
-        }
-    }
-
-    private func selectionMark(_ isSelected: Bool) -> some View {
-        Image(systemName: "checkmark")
-            .font(.caption.bold())
-            .foregroundStyle(.tint)
-            .opacity(isSelected ? 1 : 0)
-            .frame(width: 14)
-    }
-
-    private func rowBackground(_ isSelected: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 6)
-            .fill(isSelected ? Color.accentColor.opacity(0.12) : .clear)
-            .padding(.horizontal, 4)
-    }
-
-    // MARK: - Footer
-
-    private var footer: some View {
-        HStack {
-            Spacer()
-            Button("Done") {
-                dismiss()
-            }
-            .keyboardShortcut(.defaultAction)
         }
     }
 
@@ -714,5 +805,143 @@ struct ProxiesView: View {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(string, forType: .string)
+    }
+}
+
+private extension Subscription {
+    func showsStatus(isUpdating: Bool) -> Bool {
+        isUpdating || upload != nil || download != nil || (total ?? 0) > 0 || expire != nil
+    }
+}
+
+// MARK: - Cards
+
+private struct ProxyCard: View {
+    let item: ProxyListItem
+    let select: () -> Void
+    let testLatency: () -> Void
+
+    private var details: String {
+        var parts = [item.protocolName]
+        if let networkTag = item.networkTag { parts.append(networkTag) }
+        if let transportLayerTag = item.transportLayerTag { parts.append(transportLayerTag) }
+        if let securityLayerTag = item.securityLayerTag { parts.append(securityLayerTag) }
+        if item.isVision { parts.append("Vision") }
+        if item.isMorph { parts.append("Morph") }
+        if item.isTsumux { parts.append("Tsumux") }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: 6) {
+                CardTitle(name: item.name, isSelected: item.isSelected)
+                HStack(spacing: 6) {
+                    Text(details)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    LatencyLabel(latency: item.latency)
+                        .onTapGesture(perform: testLatency)
+                }
+                .frame(height: 16)
+            }
+            .modifier(CardStyle(isSelected: item.isSelected))
+        }
+        .buttonStyle(.plain)
+        .help(item.name)
+    }
+}
+
+private struct ChainCard: View {
+    let item: ChainListItem
+    let select: () -> Void
+    let testLatency: () -> Void
+
+    var body: some View {
+        Button(action: select) {
+            VStack(alignment: .leading, spacing: 6) {
+                CardTitle(name: item.name, isSelected: item.isSelected)
+                HStack(spacing: 6) {
+                    if item.isValid {
+                        Text(item.proxyNames.joined(separator: " → "))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    } else {
+                        Text("Invalid chain — some proxies are missing")
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if item.isValid {
+                        LatencyLabel(latency: item.latency)
+                            .onTapGesture(perform: testLatency)
+                    }
+                }
+                .frame(height: 16)
+                Text(item.infoText)
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+            .modifier(CardStyle(isSelected: item.isSelected))
+        }
+        .buttonStyle(.plain)
+        .opacity(item.isValid ? 1 : 0.6)
+        .help(item.name)
+    }
+}
+
+private struct CardTitle: View {
+    let name: String
+    let isSelected: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(name)
+                .font(.body.weight(.medium))
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.tint)
+                .opacity(isSelected ? 1 : 0)
+                .accessibilityHidden(!isSelected)
+                .accessibilityLabel("Selected")
+        }
+    }
+}
+
+private struct CardStyle: ViewModifier {
+    private static let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+
+    let isSelected: Bool
+
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(fill, in: Self.shape)
+            .overlay {
+                Self.shape.strokeBorder(
+                    isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary.opacity(0.08)),
+                    lineWidth: isSelected ? 1.5 : 1
+                )
+            }
+            .contentShape(Self.shape)
+            .onHover { isHovered = $0 }
+    }
+
+    private var fill: AnyShapeStyle {
+        if isSelected {
+            AnyShapeStyle(.tint.opacity(0.12))
+        } else {
+            AnyShapeStyle(.primary.opacity(isHovered ? 0.08 : 0.04))
+        }
     }
 }
