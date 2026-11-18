@@ -35,9 +35,83 @@ private struct DomainSuffixDraft: Identifiable, Equatable {
     var value: String
 }
 
+private struct DNSDraft: Equatable {
+    var subscriptionMode = AWCore.getSubscriptionDNSMode()
+    var subscriptionUDP = AWCore.getSubscriptionDNSUDPServer()
+    var subscriptionDoH = AWCore.getSubscriptionDNSDoHURL()
+    var proxyMode = AWCore.getProxyDNSMode()
+    var proxyUDP = AWCore.getProxyDNSUDPServer()
+    var proxyDoH = AWCore.getProxyDNSDoHURL()
+    var echMode = AWCore.getECHDNSMode()
+    var echUDP = AWCore.getECHDNSUDPServer()
+    var echDoH = AWCore.getECHDNSDoHURL()
+    var fallbackMode = AWCore.getFallbackDNSMode()
+    var fallbackServer = AWCore.getFallbackDNSServer()
+
+    var normalized: DNSDraft {
+        var draft = self
+        draft.subscriptionUDP = Self.normalized(subscriptionUDP, empty: DNSUpstream.defaultUDPServer)
+        draft.subscriptionDoH = Self.normalized(subscriptionDoH, empty: DNSUpstream.defaultDoHURL)
+        draft.proxyUDP = Self.normalized(proxyUDP, empty: DNSUpstream.defaultUDPServer)
+        draft.proxyDoH = Self.normalized(proxyDoH, empty: DNSUpstream.defaultDoHURL)
+        draft.echUDP = Self.normalized(echUDP, empty: DNSUpstream.defaultUDPServer)
+        draft.echDoH = Self.normalized(echDoH, empty: DNSUpstream.defaultDoHURL)
+        draft.fallbackServer = Self.normalized(fallbackServer, empty: DNSUpstream.defaultUDPServer)
+        return draft
+    }
+
+    func store() {
+        AWCore.setSubscriptionDNSMode(subscriptionMode)
+        AWCore.setSubscriptionDNSUDPServer(subscriptionUDP)
+        AWCore.setSubscriptionDNSDoHURL(subscriptionDoH)
+        AWCore.setProxyDNSMode(proxyMode)
+        AWCore.setProxyDNSUDPServer(proxyUDP)
+        AWCore.setProxyDNSDoHURL(proxyDoH)
+        AWCore.setECHDNSMode(echMode)
+        AWCore.setECHDNSUDPServer(echUDP)
+        AWCore.setECHDNSDoHURL(echDoH)
+        AWCore.setFallbackDNSMode(fallbackMode)
+        AWCore.setFallbackDNSServer(fallbackServer)
+    }
+
+    private static func normalized(_ value: String, empty fallback: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? fallback : trimmed
+    }
+}
+
+private struct HostMappingDraft: Identifiable, Equatable {
+    let id = UUID()
+    var host: String
+    var address: String
+
+    init(_ mapping: HostMapping) {
+        host = mapping.host
+        address = mapping.address
+    }
+
+    init() {
+        host = ""
+        address = ""
+    }
+
+    var trimmed: HostMapping {
+        HostMapping(
+            host: host.trimmingCharacters(in: .whitespacesAndNewlines),
+            address: address.trimmingCharacters(in: .whitespacesAndNewlines)
+        )
+    }
+
+    var isBlank: Bool {
+        let mapping = trimmed
+        return mapping.host.isEmpty && mapping.address.isEmpty
+    }
+}
+
 private enum TunnelPane: CaseIterable, Identifiable {
     case scope
     case syntheticAddressing
+    case dns
 
     var id: Self { self }
 
@@ -45,6 +119,7 @@ private enum TunnelPane: CaseIterable, Identifiable {
         switch self {
         case .scope: "Tunnel Scope"
         case .syntheticAddressing: "Synthetic Addressing"
+        case .dns: "DNS"
         }
     }
 
@@ -52,6 +127,7 @@ private enum TunnelPane: CaseIterable, Identifiable {
         switch self {
         case .scope: "scope"
         case .syntheticAddressing: "envelope.front"
+        case .dns: "rectangle.and.text.magnifyingglass"
         }
     }
 }
@@ -66,6 +142,8 @@ struct TunnelView: View {
     @State private var includedRouteDrafts: [RouteDraft] = []
     @State private var excludedRouteDrafts: [RouteDraft] = []
     @State private var suffixDrafts: [DomainSuffixDraft] = []
+    @State private var dnsDraft = DNSDraft()
+    @State private var hostMappingDrafts: [HostMappingDraft] = []
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -81,6 +159,8 @@ struct TunnelView: View {
                     scopeSections
                 case .syntheticAddressing:
                     syntheticAddressingSections
+                case .dns:
+                    dnsSections
                 }
             }
             .formStyle(.grouped)
@@ -137,10 +217,83 @@ struct TunnelView: View {
         }
     }
 
+    @ViewBuilder
+    private var dnsSections: some View {
+        Section("Host Mappings") {
+            HostMappingTable(mappings: $hostMappingDrafts)
+        }
+        Section("Subscriptions") {
+            resolverRows(mode: $dnsDraft.subscriptionMode, udp: $dnsDraft.subscriptionUDP, doh: $dnsDraft.subscriptionDoH)
+        }
+        Section("Proxies") {
+            resolverRows(mode: $dnsDraft.proxyMode, udp: $dnsDraft.proxyUDP, doh: $dnsDraft.proxyDoH)
+        }
+        Section("ECH") {
+            resolverRows(mode: $dnsDraft.echMode, udp: $dnsDraft.echUDP, doh: $dnsDraft.echDoH)
+        }
+        Section("Fallback") {
+            Picker("Resolver", selection: $dnsDraft.fallbackMode) {
+                ForEach(FallbackDNSMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(mode)
+                }
+            }
+            switch dnsDraft.fallbackMode {
+            case .default:
+                EmptyView()
+            case .udp:
+                udpField($dnsDraft.fallbackServer)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func resolverRows(mode: Binding<DNSMode>, udp: Binding<String>, doh: Binding<String>) -> some View {
+        Picker("Resolver", selection: mode) {
+            ForEach(DNSMode.allCases, id: \.self) { mode in
+                Text(mode.title).tag(mode)
+            }
+        }
+        switch mode.wrappedValue {
+        case .default:
+            EmptyView()
+        case .udp:
+            udpField(udp)
+        case .doh:
+            dohField(doh)
+        }
+    }
+
+    private func udpField(_ text: Binding<String>) -> some View {
+        serverField("Server", text: text, prompt: DNSUpstream.defaultUDPServer) {
+            DNSUpstream.parseUDP($0) != nil
+        }
+    }
+
+    private func dohField(_ text: Binding<String>) -> some View {
+        serverField("URL", text: text, prompt: DNSUpstream.defaultDoHURL) {
+            DNSUpstream.parseDoH($0) != nil
+        }
+    }
+
+    private func serverField(_ title: LocalizedStringKey, text: Binding<String>, prompt: String, isValid: (String) -> Bool) -> some View {
+        let value = text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        return TextField(text: text, prompt: Text(verbatim: prompt)) {
+            HStack(spacing: 6) {
+                Text(title)
+                if !value.isEmpty && !isValid(value) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                }
+            }
+        }
+        .autocorrectionDisabled()
+    }
+
     private func loadInitial() {
         includedRouteDrafts = AWCore.getTunnelIncludedRoutes().map { RouteDraft(value: $0) }
         excludedRouteDrafts = AWCore.getTunnelExcludedRoutes().map { RouteDraft(value: $0) }
         suffixDrafts = AWCore.getSyntheticAddressExcludedDomainSuffixes().map { DomainSuffixDraft(value: $0) }
+        hostMappingDrafts = HostMapping.load().map { HostMappingDraft($0) }
     }
 
     private func save() {
@@ -161,6 +314,17 @@ struct TunnelView: View {
             AWCore.setSyntheticAddressExcludedDomainSuffixes(suffixes)
             settingsChanged = true
         }
+        let dns = dnsDraft.normalized
+        if dns != DNSDraft() {
+            dns.store()
+            settingsChanged = true
+        }
+        let hostMappings = Self.mappings(hostMappingDrafts)
+        if hostMappings != HostMapping.load() {
+            HostMapping.store(hostMappings)
+            DNSHosts.shared.invalidate()
+            settingsChanged = true
+        }
         if settingsChanged {
             AWNotificationCenter.post(.tunnelSettings)
         }
@@ -178,5 +342,108 @@ struct TunnelView: View {
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { return nil }
             return trimmed
         }
+    }
+
+    private static func mappings(_ drafts: [HostMappingDraft]) -> [HostMapping] {
+        var seen = Set<HostMapping>()
+        return drafts.compactMap { draft in
+            let mapping = draft.trimmed
+            guard !draft.isBlank, seen.insert(mapping).inserted else { return nil }
+            return mapping
+        }
+    }
+}
+
+// MARK: - Host Mappings
+
+private struct HostMappingTable: View {
+    private enum Field: Hashable {
+        case host(HostMappingDraft.ID)
+        case address(HostMappingDraft.ID)
+
+        var id: HostMappingDraft.ID {
+            switch self {
+            case .host(let id), .address(let id): id
+            }
+        }
+    }
+
+    @Binding var mappings: [HostMappingDraft]
+
+    @State private var selection: HostMappingDraft.ID?
+    @FocusState private var focusedField: Field?
+
+    var body: some View {
+        Table(mappings, selection: $selection) {
+            TableColumn("Host") { mapping in
+                TextField("Host", text: text(for: mapping.id, \.host), prompt: Text(verbatim: "example.com"))
+                    .labelsHidden()
+                    .autocorrectionDisabled()
+                    .lineLimit(1)
+                    .focused($focusedField, equals: .host(mapping.id))
+                    .id(Field.host(mapping.id))
+            }
+            TableColumn("Address") { mapping in
+                HStack(spacing: 6) {
+                    TextField("Address", text: text(for: mapping.id, \.address), prompt: Text(verbatim: "192.0.2.1"))
+                        .labelsHidden()
+                        .autocorrectionDisabled()
+                        .lineLimit(1)
+                        .focused($focusedField, equals: .address(mapping.id))
+                        .id(Field.address(mapping.id))
+                    if !mapping.isBlank && !mapping.trimmed.isValid {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+        }
+        .tableColumnHeaders(.hidden)
+        .alternatingRowBackgrounds(.disabled)
+        .scrollContentBackground(.hidden)
+        .onChange(of: selection) { _, selection in
+            if let selection, focusedField?.id != selection { focusedField = .host(selection) }
+        }
+        .onChange(of: focusedField) { _, focusedField in
+            selection = focusedField?.id
+        }
+        .overlay {
+            if mappings.isEmpty {
+                Text("No host mappings")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(minHeight: 72)
+        .padding(.bottom, AddRemoveBar.height)
+        .overlay(alignment: .bottom) {
+            AddRemoveBar(
+                isAddDisabled: focusedField != nil,
+                isRemoveDisabled: selection == nil,
+                add: addMapping,
+                remove: removeSelectedMapping
+            )
+        }
+    }
+
+    private func text(for id: HostMappingDraft.ID, _ keyPath: WritableKeyPath<HostMappingDraft, String>) -> Binding<String> {
+        Binding {
+            mappings.first { $0.id == id }?[keyPath: keyPath] ?? ""
+        } set: { newValue in
+            guard let index = mappings.firstIndex(where: { $0.id == id }) else { return }
+            mappings[index][keyPath: keyPath] = newValue
+        }
+    }
+
+    private func addMapping() {
+        let mapping = HostMappingDraft()
+        mappings.append(mapping)
+        focusedField = .host(mapping.id)
+    }
+
+    private func removeSelectedMapping() {
+        guard let index = mappings.firstIndex(where: { $0.id == selection }) else { return }
+        mappings.remove(at: index)
+        selection = (mappings.indices.contains(index) ? mappings[index] : mappings.last)?.id
     }
 }
