@@ -229,7 +229,7 @@ private struct MITMRuleTable: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(height: 200)
+        .frame(minHeight: 72)
         .padding(.bottom, isReadOnly ? 0 : AddRemoveBar.height)
         .overlay(alignment: .bottom) {
             if !isReadOnly {

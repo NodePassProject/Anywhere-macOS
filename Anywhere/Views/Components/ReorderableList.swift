@@ -8,7 +8,6 @@
 import SwiftUI
 
 private let rowHeight: CGFloat = 28
-private let maximumVisibleRows = 10
 
 struct ReorderableList<Item: Identifiable, Row: View>: View {
     private let items: [Item]
@@ -32,8 +31,7 @@ struct ReorderableList<Item: Identifiable, Row: View>: View {
     }
 
     private var height: CGFloat {
-        let rows = min(items.count, maximumVisibleRows)
-        return max(CGFloat(rows) * rowHeight, bar == nil ? rowHeight : 72)
+        max(CGFloat(items.count) * rowHeight, bar == nil ? rowHeight : 72)
     }
 
     var body: some View {
