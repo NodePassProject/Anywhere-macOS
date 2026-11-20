@@ -39,16 +39,25 @@ package nonisolated enum TunnelConstants {
 
     // MARK: - TCP Buffer Sizes
     
+    #if os(macOS)
+    package static let tcpGlobalBufferBudget = 64 * 1024 * 1024
+    package static let tcpBufferGrowthBudget = 24 * 1024 * 1024
+    #else
     package static let tcpGlobalBufferBudget = 16 * 1024 * 1024
+    package static let tcpBufferGrowthBudget = 6 * 1024 * 1024
+    #endif
     package static let tcpWindowSize = 64 * 1460
     package static let tcpMaximumWindow = 768 * 1024
     package static let tcpMaximumSendBuffer = 512 * 1024
-    package static let tcpBufferGrowthBudget = 6 * 1024 * 1024
     package static let tcpAcknowledgmentDelay: Duration = .milliseconds(5)
 
     // MARK: - UDP Settings
-    
+
+    #if os(macOS)
+    package static let udpGlobalBufferBudget = 64 * 1024 * 1024
+    #else
     package static let udpGlobalBufferBudget = 16 * 1024 * 1024
+    #endif
     package static let udpPendingResolutionMaxBytes = 32 * 1024
     package static let udpIdleTimeoutUnreplied: TimeInterval = 30
     package static let udpIdleTimeoutStream: TimeInterval = 120

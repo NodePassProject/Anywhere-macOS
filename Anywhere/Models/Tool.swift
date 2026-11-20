@@ -15,6 +15,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case routing
     case mitm
     case modules
+    case gateway
     case trustedCertificates
     case trustedNetwork
     case diagnosis
@@ -31,6 +32,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .routing: String(localized: "Routing")
         case .mitm: String(localized: "MITM")
         case .modules: String(localized: "Modules")
+        case .gateway: String(localized: "Gateway")
         case .trustedCertificates: String(localized: "Trusted Certificates")
         case .trustedNetwork: String(localized: "Trusted Network")
         case .diagnosis: String(localized: "Diagnosis")
@@ -47,6 +49,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .routing: String(localized: "Control how your traffic is routed")
         case .mitm: String(localized: "Rewrite requests and responses in real time")
         case .modules: String(localized: "Extend Anywhere with versatile modules")
+        case .gateway: String(localized: "Route other devices through this Mac")
         case .trustedCertificates: String(localized: "Manage the certificates you trust")
         case .trustedNetwork: String(localized: "Manage the networks you trust")
         case .diagnosis: String(localized: "Monitor and troubleshoot your connections")
@@ -63,8 +66,9 @@ enum Tool: String, CaseIterable, Identifiable {
         case .routing: "arrow.triangle.branch"
         case .mitm: "key.horizontal.fill"
         case .modules: "shippingbox.fill"
+        case .gateway: "wifi"
         case .trustedCertificates: "checkmark.seal.fill"
-        case .trustedNetwork: "wifi"
+        case .trustedNetwork: "network"
         case .diagnosis: "stethoscope"
         case .about: "info.circle.fill"
         }
@@ -79,11 +83,16 @@ enum Tool: String, CaseIterable, Identifiable {
         case .routing: .purple
         case .mitm: .teal
         case .modules: .orange
+        case .gateway: .blue
         case .trustedCertificates: .green
         case .trustedNetwork: .blue
         case .diagnosis: .blue
         case .about: .gray
         }
+    }
+
+    var hasLightIcon: Bool {
+        self == .gateway
     }
 }
 
@@ -107,7 +116,7 @@ enum ToolSection: CaseIterable, Identifiable {
     var tools: [Tool] {
         switch self {
         case .app: [.data, .personalization]
-        case .vpn: [.tunnel, .purify, .routing, .mitm, .modules]
+        case .vpn: [.tunnel, .purify, .routing, .mitm, .modules, .gateway]
         case .security: [.trustedCertificates, .trustedNetwork]
         case .more: [.diagnosis, .about]
         }

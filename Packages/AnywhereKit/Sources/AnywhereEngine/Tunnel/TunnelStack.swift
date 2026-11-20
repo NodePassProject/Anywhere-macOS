@@ -414,6 +414,13 @@ package actor TunnelStack {
         _reflectionEnabled.store(settings.reflectionEnabled, ordering: .relaxed)
     }
 
+    private let _gatewayEnabled = Atomic<Bool>(false)
+    package nonisolated var gatewayEnabled: Bool { _gatewayEnabled.load(ordering: .relaxed) }
+
+    package func publishGatewayEnabled() {
+        _gatewayEnabled.store(settings.gatewayEnabled, ordering: .relaxed)
+    }
+
     package struct UDPFlowKey: Hashable, CustomStringConvertible {
         package let source: IPEndpoint
         package let destination: IPEndpoint
@@ -435,6 +442,7 @@ package actor TunnelStack {
     package nonisolated let domainRouter: DomainRouter
 
     package nonisolated let processResolver: SourceProcessResolver
+    package nonisolated let sourceClassifier = SourceClassifier()
     package nonisolated let requestLog: RequestLog
     
     package nonisolated let tcpActivity = ActivityPool(capacity: TunnelConstants.tcpActivityPoolCapacity)
@@ -523,6 +531,7 @@ package actor TunnelStack {
 
         publishUDPConfig()
         publishReflectionEnabled()
+        publishGatewayEnabled()
         publishOutboundRoutingContext(configuration: configuration)
 
         if proxyMode == .rule {

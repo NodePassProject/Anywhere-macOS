@@ -144,6 +144,8 @@ struct TunnelView: View {
     @State private var suffixDrafts: [DomainSuffixDraft] = []
     @State private var dnsDraft = DNSDraft()
     @State private var hostMappingDrafts: [HostMappingDraft] = []
+    
+    @State private var showingGatewayModeConflictAlert = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -181,14 +183,31 @@ struct TunnelView: View {
                 }
             }
             .onAppear { loadInitial() }
+            .alert("Include All Networks", isPresented: $showingGatewayModeConflictAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Gateway mode and Include All Networks can't be turned on at the same time.")
+            }
         }
         .sheetSplitViewFrame()
+    }
+
+    private var includeAllNetworks: Binding<Bool> {
+        Binding {
+            scopeDraft.includeAllNetworks
+        } set: { enabled in
+            if enabled && AWCore.getGatewayModeEnabled() {
+                showingGatewayModeConflictAlert = true
+            } else {
+                scopeDraft.includeAllNetworks = enabled
+            }
+        }
     }
 
     @ViewBuilder
     private var scopeSections: some View {
         Section {
-            Toggle("Include All Networks", isOn: $scopeDraft.includeAllNetworks)
+            Toggle("Include All Networks", isOn: includeAllNetworks)
         }
         Section {
             Toggle("Exclude Local Networks", isOn: $scopeDraft.excludeLocalNetworks)

@@ -131,6 +131,7 @@ package nonisolated enum AWCore {
         case experimentalEnabled
         case fallbackDNSMode
         case fallbackDNSServer
+        case gatewayModeEnabled
         case hideVPNIcon
         case homeColorScheme
         case hostMappings
@@ -369,6 +370,14 @@ package nonisolated enum AWCore {
 
     package static func setTunnelExcludeDeviceCommunication(_ value: Bool) {
         store.set(value, forKey: .tunnelExcludeDeviceCommunication)
+    }
+
+    package static func getGatewayModeEnabled() -> Bool {
+        store.bool(forKey: .gatewayModeEnabled)
+    }
+
+    package static func setGatewayModeEnabled(_ value: Bool) {
+        store.set(value, forKey: .gatewayModeEnabled)
     }
 
     package static func getTunnelIncludedRoutes() -> [String] {

@@ -406,7 +406,7 @@ package actor TCPConnection: MITMSessionHost {
         guard let stack else { return }
         sniffedSNI = sni
 
-        if stack.mitmEnabled, stack.mitmPolicy.matches(sni) {
+        if stack.mitmEnabled, !source.isRemote, stack.mitmPolicy.matches(sni) {
             mitmEnabled = true
             mitmSNI = sni
             return

@@ -324,10 +324,14 @@ extension TunnelStack {
         if new.reflectionEnabled != old.reflectionEnabled {
             publishReflectionEnabled()
         }
+        if new.gatewayEnabled != old.gatewayEnabled {
+            publishGatewayEnabled()
+        }
         let tunnelRoutesChanged = new.tunnelIncludedRoutes != old.tunnelIncludedRoutes
             || new.tunnelExcludedRoutes != old.tunnelExcludedRoutes
             || new.hideVPNIcon != old.hideVPNIcon
             || new.reflectionEnabled != old.reflectionEnabled
+            || new.gatewayEnabled != old.gatewayEnabled
         if tunnelRoutesChanged {
             requestReapplyTunnelSettings()
         }

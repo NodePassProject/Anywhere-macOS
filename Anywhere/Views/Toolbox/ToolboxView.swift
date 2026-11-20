@@ -76,7 +76,7 @@ struct ToolboxView: View {
         switch tool {
         case .diagnosis:
             { openWindow(id: ActivityMonitorView.windowID) }
-        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .trustedNetwork, .about:
+        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .gateway, .trustedCertificates, .trustedNetwork, .about:
             { presentedTool = tool }
         }
     }
@@ -98,6 +98,8 @@ struct ToolboxView: View {
             MITMView()
         case .modules:
             ModulesView()
+        case .gateway:
+            GatewayView()
         case .trustedCertificates:
             TrustedCertificatesView()
                 .environment(operations)
@@ -126,13 +128,17 @@ struct ToolboxView: View {
             default: return nil
             }
         case .mitm:
-            guard mitmRuleSetStore.isEnabled else { return ToolStatus(String(localized: "MITM Off"), .off) }
+            guard mitmRuleSetStore.isEnabled else { return ToolStatus(String(localized: "Off"), .off) }
             let count = mitmRuleSetStore.ruleSets.count
-            guard count > 0 else { return ToolStatus(String(localized: "MITM On"), .on) }
-            return ToolStatus(String(localized: "MITM On · \(count) rule set(s)"), .on)
+            guard count > 0 else { return ToolStatus(String(localized: "On"), .on) }
+            return ToolStatus(String(localized: "On · \(count) rule set(s)"), .on)
         case .modules:
             let count = moduleStore.modules.count
             return count > 0 ? ToolStatus(String(localized: "\(count) module(s)"), .neutral) : nil
+        case .gateway:
+            return coreStatus.gatewayEnabled
+                ? ToolStatus(String(localized: "On"), .on)
+                : ToolStatus(String(localized: "Off"), .off)
         case .trustedCertificates:
             if coreStatus.allowInsecure { return ToolStatus(String(localized: "Allow Insecure On"), .warning) }
             let count = certificateStore.fingerprints.count
@@ -154,6 +160,7 @@ struct ToolboxView: View {
         var proxyMode = AWCore.getProxyMode()
         var allowInsecure = AWCore.getAllowInsecure()
         var trustedSSIDCount = AWCore.getTrustedSSIDs().count
+        var gatewayEnabled = AWCore.getGatewayModeEnabled()
     }
 
     private static var version: String {
@@ -257,9 +264,12 @@ private struct ToolCard: View {
     private var icon: some View {
         Image(systemName: tool.symbol)
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(tool.hasLightIcon ? tool.tint.gradient : Color.white.gradient)
             .frame(width: 38, height: 38)
-            .background(tool.tint.gradient, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .background(
+                tool.hasLightIcon ? Color.white.gradient : tool.tint.gradient,
+                in: RoundedRectangle(cornerRadius: 11, style: .continuous)
+            )
             .shadow(color: tool.tint.opacity(0.2), radius: 4, y: 2)
     }
 

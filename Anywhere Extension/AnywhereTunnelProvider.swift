@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Synchronization
 import NetworkExtension
 import AnywhereCore
 import AnywhereEngine
@@ -13,6 +14,28 @@ import AnywhereEngine
 nonisolated private let logger = AnywhereLogger(category: "AnywhereTunnelProvider")
 
 final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
+    private let kernelForwarding = KernelForwarding(directory: AWCore.Environment.appGroupContainer)
+    private let sleepAssertion = SleepAssertion()
+    private let isTunnelUp = Mutex(false)
+
+    private func setTunnelUp(_ up: Bool) {
+        isTunnelUp.withLock { isUp in
+            isUp = up
+            setGatewayActive(up && AWCore.getGatewayModeEnabled())
+        }
+    }
+
+    private func syncGateway() {
+        isTunnelUp.withLock { isUp in
+            guard isUp else { return }
+            setGatewayActive(AWCore.getGatewayModeEnabled())
+        }
+    }
+
+    private func setGatewayActive(_ active: Bool) {
+        kernelForwarding.set(active)
+        sleepAssertion.set(active)
+    }
 
     override func startTunnel(options: [String: NSObject]?) async throws {
         if let data = options?[AWCoreSnapshot.startOptionKey] as? Data {
@@ -25,6 +48,12 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
             logger.info("[AWCore] No snapshot in start options; using the persisted store")
         }
         try await super.startTunnel(options: options)
+        setTunnelUp(true)
+    }
+
+    override func stopTunnel(with reason: NEProviderStopReason) async {
+        setTunnelUp(false)
+        await super.stopTunnel(with: reason)
     }
 
     override func handleAppMessage(_ messageData: Data) async -> Data? {
@@ -38,6 +67,7 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
             } catch {
                 logger.report("[AWCore] Snapshot apply failed", error: error)
             }
+            syncGateway()
             return Data()
         case .reconcile(let routingDigest, let mitmDigest):
             let response = ReconcileResponse(

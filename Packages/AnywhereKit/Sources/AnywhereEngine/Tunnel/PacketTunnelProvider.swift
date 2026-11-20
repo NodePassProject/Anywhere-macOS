@@ -240,6 +240,9 @@ open nonisolated class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked 
         if reflectionEnabled {
             includedIPv4Routes.append(NEIPv4Route(destinationAddress: TunnelAddress.reflection, subnetMask: "255.255.255.255"))
         }
+        if AWCore.getGatewayModeEnabled() {
+            includedIPv4Routes.append(NEIPv4Route(destinationAddress: TunnelAddress.gatewayDNS, subnetMask: "255.255.255.255"))
+        }
         ipv4Settings.includedRoutes = includedIPv4Routes
         var excludedIPv4Routes = excludedRoutes
         if hideVPNIcon {
@@ -400,6 +403,7 @@ open nonisolated class PacketTunnelProvider: NEPacketTunnelProvider, @unchecked 
     private func resolveAndUpdateNetworkContext(_ path: Network.NWPath) async {
         DNSResolver.proxies.flush()
         ECHResolver.shared.flush()
+        tunnelStack.sourceClassifier.invalidate()
 
         let primaryType = path.availableInterfaces.first?.type
         let isWiFi = primaryType == .wifi
