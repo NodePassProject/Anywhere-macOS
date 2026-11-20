@@ -23,6 +23,11 @@ enum ActivityMonitorTab: String, CaseIterable, Identifiable {
     }
 }
 
+struct RequestFocus: Identifiable, Hashable {
+    let id: UUID
+    let title: String
+}
+
 struct ActivityMonitorView: View {
     static let windowID = "activity-monitor"
 
@@ -31,6 +36,7 @@ struct ActivityMonitorView: View {
     @State private var model = ActivityMonitorModel()
     @State private var tab = UserDefaults.standard.string(forKey: "initialActivityMonitorTab").flatMap(ActivityMonitorTab.init(rawValue:)) ?? .requests
     @State private var searchText = ""
+    @State private var focus: [RequestFocus] = []
     @State private var requestSortOrder = [KeyPathComparator(\RequestRow.timestamp, order: .reverse)]
     @State private var logSortOrder = [KeyPathComparator(\LogRow.timestamp, order: .reverse)]
 
@@ -38,7 +44,9 @@ struct ActivityMonitorView: View {
         content
             .frame(minWidth: 640, minHeight: 320)
             .navigationSubtitle(subtitle)
-            .searchable(text: $searchText, placement: .toolbar)
+            .searchable(text: $searchText, tokens: $focus, placement: .toolbar) { focus in
+                Label(focus.title, systemImage: "scope")
+            }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Picker("View", selection: $tab) {
@@ -65,12 +73,39 @@ struct ActivityMonitorView: View {
 
     @ViewBuilder
     private var content: some View {
+        let focusedIDs = Set(focus.map(\.id))
         switch tab {
         case .requests:
-            RequestsTable(requests: model.requests, searchText: searchText, sortOrder: $requestSortOrder)
+            RequestsTable(
+                requests: model.requests,
+                searchText: searchText,
+                focusedIDs: focusedIDs,
+                loggedIDs: Set(model.logs.compactMap(\.requestID)),
+                sortOrder: $requestSortOrder
+            ) { ids in
+                show(ids, in: .logs)
+            }
         case .logs:
-            LogsTable(logs: model.logs, searchText: searchText, sortOrder: $logSortOrder)
+            LogsTable(
+                logs: model.logs,
+                searchText: searchText,
+                focusedIDs: focusedIDs,
+                requestIDs: Set(model.requests.map(\.id)),
+                sortOrder: $logSortOrder
+            ) { ids in
+                show(ids, in: .requests)
+            }
         }
+    }
+
+    private func show(_ ids: Set<UUID>, in tab: ActivityMonitorTab) {
+        let focus = model.requests
+            .filter { ids.contains($0.id) }
+            .map { RequestFocus(id: $0.id, title: "\($0.host):\($0.port)") }
+        guard !focus.isEmpty else { return }
+        self.focus = focus
+        searchText = ""
+        self.tab = tab
     }
 
     private var subtitle: String {

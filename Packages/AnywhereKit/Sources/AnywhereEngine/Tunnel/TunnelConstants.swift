@@ -40,8 +40,8 @@ package nonisolated enum TunnelConstants {
     // MARK: - TCP Buffer Sizes
     
     #if os(macOS)
-    package static let tcpGlobalBufferBudget = 64 * 1024 * 1024
-    package static let tcpBufferGrowthBudget = 24 * 1024 * 1024
+    package static let tcpGlobalBufferBudget = 128 * 1024 * 1024
+    package static let tcpBufferGrowthBudget = 256 * 1024 * 1024
     #else
     package static let tcpGlobalBufferBudget = 16 * 1024 * 1024
     package static let tcpBufferGrowthBudget = 6 * 1024 * 1024
@@ -54,7 +54,7 @@ package nonisolated enum TunnelConstants {
     // MARK: - UDP Settings
 
     #if os(macOS)
-    package static let udpGlobalBufferBudget = 64 * 1024 * 1024
+    package static let udpGlobalBufferBudget = 128 * 1024 * 1024
     #else
     package static let udpGlobalBufferBudget = 16 * 1024 * 1024
     #endif
@@ -77,17 +77,16 @@ package nonisolated enum TunnelConstants {
 
     // MARK: - Request Log
     
-    package static let requestLogRetentionInterval: CFAbsoluteTime = 300
     #if os(macOS)
-    package static let requestLogMaxEntries = 1000
+    package static let requestLogMaxEntries = 200
     #else
     package static let requestLogMaxEntries = 50
     #endif
 
-    // MARK: - Activity Pool
+    // MARK: - Remote Devices
 
-    package static let tcpActivityPoolCapacity = TunnelLimits.tcpMaxConnections + 64
-    package static let udpActivityPoolCapacity = TunnelLimits.udpMaxFlows + 64
+    package static let remoteDeviceRetentionInterval: CFAbsoluteTime = 300
+    package static let remoteDeviceCapacity = 256
 
     // MARK: - Timer Intervals
 

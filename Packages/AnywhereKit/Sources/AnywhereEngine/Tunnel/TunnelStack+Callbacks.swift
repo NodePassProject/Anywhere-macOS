@@ -121,7 +121,7 @@ extension TunnelStack {
             pending.reject(); return nil
         }
         guard admits(source) else {
-            logger.warning("[Gateway] Rejected a connection from outside the local network")
+            logger.warning(.gateway, "Rejected a connection from outside the local network")
             pending.reject(); return nil
         }
         let dstIPString = pending.destination.address.description

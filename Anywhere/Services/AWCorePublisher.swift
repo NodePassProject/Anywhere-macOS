@@ -61,7 +61,7 @@ final class AWCorePublisher {
         do {
             enqueue(.apply(try AWCoreSnapshot.capture(change)))
         } catch {
-            logger.report("[AWCore] Snapshot capture failed", error: error)
+            logger.report(.awCore, "Snapshot capture failed", error: error)
         }
     }
 
@@ -76,7 +76,7 @@ final class AWCorePublisher {
     private static func send(_ message: AWCoreMessage, over tunnel: TunnelController) async -> Data? {
         guard let data = try? JSONEncoder().encode(message) else { return nil }
         guard let response = await tunnel.sendRaw(data) else {
-            logger.warning("[AWCore] Message was not delivered")
+            logger.warning(.awCore, "Message was not delivered")
             return nil
         }
         return response

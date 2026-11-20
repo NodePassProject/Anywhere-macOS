@@ -71,13 +71,13 @@ final class SystemExtensionActivator {
     private func handle(_ event: ActivationRequestDelegate.Event) {
         switch event {
         case .needsUserApproval:
-            logger.info("[SystemExtension] Waiting for user approval")
+            logger.info(.systemExtension, "Waiting for user approval")
             state = .needsUserApproval
         case .finished(let result):
-            logger.info("[SystemExtension] Activation finished (\(result.rawValue))")
+            logger.info(.systemExtension, "Activation finished (\(result.rawValue))")
             state = result == .willCompleteAfterReboot ? .willCompleteAfterReboot : .activated
         case .failed(let error):
-            logger.error("[SystemExtension] Activation failed: \(error.localizedDescription)")
+            logger.error(.systemExtension, "Activation failed: \(error.localizedDescription)")
             state = .failed(Self.failureReason(for: error))
         }
         let waiters = self.waiters

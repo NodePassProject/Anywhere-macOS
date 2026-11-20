@@ -33,30 +33,30 @@ nonisolated final class KernelForwarding: Sendable {
 
     private func enable() {
         guard let current = Self.read() else {
-            logger.error("[Gateway] Reading \(Self.name) failed: \(Self.lastError())")
+            logger.error(.gateway, "Reading \(Self.name) failed: \(Self.lastError())")
             return
         }
         guard current == 0 else { return }
         guard FileManager.default.createFile(atPath: marker.path, contents: nil) else {
-            logger.error("[Gateway] Forwarding marker could not be written; leaving \(Self.name) off")
+            logger.error(.gateway, "Forwarding marker could not be written; leaving \(Self.name) off")
             return
         }
         guard Self.write(1) else {
-            logger.error("[Gateway] Enabling \(Self.name) failed: \(Self.lastError())")
+            logger.error(.gateway, "Enabling \(Self.name) failed: \(Self.lastError())")
             try? FileManager.default.removeItem(at: marker)
             return
         }
-        logger.info("[Gateway] Kernel IP forwarding enabled")
+        logger.info(.gateway, "Kernel IP forwarding enabled")
     }
 
     private func restore() {
         guard FileManager.default.fileExists(atPath: marker.path) else { return }
         guard Self.write(0) else {
-            logger.error("[Gateway] Disabling \(Self.name) failed: \(Self.lastError())")
+            logger.error(.gateway, "Disabling \(Self.name) failed: \(Self.lastError())")
             return
         }
         try? FileManager.default.removeItem(at: marker)
-        logger.info("[Gateway] Kernel IP forwarding disabled")
+        logger.info(.gateway, "Kernel IP forwarding disabled")
     }
 
     private static func read() -> Int32? {

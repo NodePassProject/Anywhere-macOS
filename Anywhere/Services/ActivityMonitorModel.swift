@@ -23,19 +23,29 @@ final class ActivityMonitorModel {
         let id: UUID
         let timestamp: Date
         let process: SourceProcess?
+        let device: String?
         let `protocol`: `Protocol`
         let host: String
         let port: UInt16
         let routeTarget: RouteTarget
         let ruleSetName: String?
         let defaultRouteTarget: RouteTarget?
+        let state: TunnelRequestState
+        let endedAt: Date?
+        let bytesIn: Int64
+        let bytesOut: Int64
+        let closeReason: TunnelRequestCloseReason?
+        let closeDetail: String?
     }
 
     struct Log: Identifiable, Equatable {
         let id: UUID
         let timestamp: Date
         let level: TunnelLogLevel
+        let scope: String
+        let subject: String
         let message: String
+        let requestID: UUID?
     }
 
     private(set) var requests: [Request] = []
@@ -68,30 +78,55 @@ final class ActivityMonitorModel {
               !Task.isCancelled,
               let payload = try? JSONDecoder().decode(RequestsResponse.self, from: response) else { return }
 
-        let added = payload.requests
-            .filter { requestHistory.insert($0.id, timestamp: $0.timestamp) }
-            .map { entry in
-                Request(
-                    id: entry.id,
-                    timestamp: Date(timeIntervalSinceReferenceDate: entry.timestamp),
-                    process: entry.process.map(SourceProcess.init),
-                    protocol: Self.requestProtocol(for: entry),
-                    host: entry.host,
-                    port: entry.port,
-                    routeTarget: entry.routeTarget,
-                    ruleSetName: entry.ruleSetName,
-                    defaultRouteTarget: entry.defaultRouteTarget
-                )
-            }
-        guard !added.isEmpty else { return }
+        var requests = requests
+        var indices: [UUID: Int] = [:]
+        indices.reserveCapacity(requests.count)
+        for (index, request) in requests.enumerated() {
+            indices[request.id] = index
+        }
 
-        var requests = requests + added
+        var changed = false
+        for entry in payload.requests {
+            if let index = indices[entry.id] {
+                let request = Self.request(for: entry)
+                if requests[index] != request {
+                    requests[index] = request
+                    changed = true
+                }
+            } else if requestHistory.insert(entry.id, timestamp: entry.timestamp) {
+                requests.append(Self.request(for: entry))
+                changed = true
+            }
+        }
+        guard changed else { return }
+
         let overflow = requests.count - Self.capacity
         if overflow > 0 {
             requestHistory.forget(requests.prefix(overflow).map { (id: $0.id, timestamp: $0.timestamp) })
             requests.removeFirst(overflow)
         }
         self.requests = requests
+    }
+
+    private static func request(for entry: TunnelRequestEntry) -> Request {
+        Request(
+            id: entry.id,
+            timestamp: Date(timeIntervalSinceReferenceDate: entry.timestamp),
+            process: entry.process.map(SourceProcess.init),
+            device: entry.device,
+            protocol: requestProtocol(for: entry),
+            host: entry.host,
+            port: entry.port,
+            routeTarget: entry.routeTarget,
+            ruleSetName: entry.ruleSetName,
+            defaultRouteTarget: entry.defaultRouteTarget,
+            state: entry.state,
+            endedAt: entry.endedAt.map(Date.init(timeIntervalSinceReferenceDate:)),
+            bytesIn: entry.bytesIn,
+            bytesOut: entry.bytesOut,
+            closeReason: entry.closeReason,
+            closeDetail: entry.closeDetail
+        )
     }
 
     private func pollLogs(using tunnel: TunnelController) async {
@@ -106,7 +141,10 @@ final class ActivityMonitorModel {
                     id: entry.id,
                     timestamp: Date(timeIntervalSinceReferenceDate: entry.timestamp),
                     level: entry.level,
-                    message: entry.message
+                    scope: entry.scope ?? "",
+                    subject: entry.subject ?? "",
+                    message: LogEvent.line(scope: nil, subject: nil, message: entry.message, cause: entry.cause),
+                    requestID: entry.requestID
                 )
             }
         guard !added.isEmpty else { return }

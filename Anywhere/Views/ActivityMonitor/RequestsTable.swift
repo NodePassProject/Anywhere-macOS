@@ -13,18 +13,41 @@ nonisolated struct RequestRow: Identifiable, Sendable {
     let id: UUID
     let timestamp: Date
     let process: SourceProcess?
+    let device: String?
     let host: String
     let port: UInt16
     let protocolName: String
+    let state: TunnelRequestState
+    let failed: Bool
+    let stateName: String
+    let closeReason: String
+    let bytesOut: Int64
+    let bytesIn: Int64
     let routeName: String
     let routeColor: Color
     let outboundName: String
     let ruleSetName: String
 
-    var processName: String { process?.name ?? "" }
+    var sourceName: String { process?.name ?? device ?? "" }
+
+    var stateRank: Int {
+        switch state {
+        case .connecting: 0
+        case .established: 1
+        case .closed: failed ? 3 : 2
+        }
+    }
+
+    var stateColor: Color {
+        switch state {
+        case .connecting: .orange
+        case .established: .green
+        case .closed: failed ? .red : .gray
+        }
+    }
 
     func matches(_ query: String) -> Bool {
-        [processName, host, protocolName, routeName, outboundName, ruleSetName].contains { $0.localizedStandardContains(query) }
+        [sourceName, host, protocolName, stateName, routeName, outboundName, ruleSetName, closeReason].contains { $0.localizedStandardContains(query) }
     }
 }
 
@@ -42,7 +65,10 @@ private final class ProcessIconCache {
 struct RequestsTable: View {
     let requests: [ActivityMonitorModel.Request]
     let searchText: String
+    let focusedIDs: Set<UUID>
+    let loggedIDs: Set<UUID>
     @Binding var sortOrder: [KeyPathComparator<RequestRow>]
+    let showLogs: (Set<UUID>) -> Void
 
     @Environment(ConfigurationStore.self) private var configStore
     @Environment(ChainStore.self) private var chainStore
@@ -63,7 +89,7 @@ struct RequestsTable: View {
             .width(min: 84, ideal: 100, max: 140)
             .customizationID("time")
 
-            TableColumn("Process", value: \.processName) { row in
+            TableColumn("Source", value: \.sourceName) { row in
                 if let process = row.process {
                     HStack(spacing: 6) {
                         Image(nsImage: processIcons.icon(forFileAt: process.representedPath))
@@ -72,11 +98,19 @@ struct RequestsTable: View {
                         Text(process.name)
                             .lineLimit(1)
                     }
-                    .help(Text(verbatim: "\(process.executablePath)\nPID \(process.pid)"))
+                } else if let device = row.device {
+                    HStack(spacing: 6) {
+                        Image(systemName: "laptopcomputer.and.iphone")
+                            .font(.system(size: 10))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 16, height: 16)
+                        Text(verbatim: device)
+                            .lineLimit(1)
+                    }
                 }
             }
             .width(min: 80, ideal: 140)
-            .customizationID("process")
+            .customizationID("source")
 
             TableColumn("Host", value: \.host) { row in
                 Text(row.host)
@@ -99,6 +133,18 @@ struct RequestsTable: View {
                 .width(min: 56, ideal: 64, max: 100)
                 .customizationID("protocol")
 
+            TableColumn("Status", value: \.stateRank) { row in
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(row.stateColor)
+                        .frame(width: 7, height: 7)
+                    Text(row.stateName)
+                        .lineLimit(1)
+                }
+            }
+            .width(min: 72, ideal: 92, max: 140)
+            .customizationID("status")
+
             TableColumn("Route", value: \.routeName) { row in
                 HStack(spacing: 6) {
                     Circle()
@@ -111,21 +157,45 @@ struct RequestsTable: View {
             .width(min: 64, ideal: 76, max: 120)
             .customizationID("route")
 
-            TableColumn("Outbound", value: \.outboundName) { row in
-                Text(row.outboundName)
-                    .lineLimit(1)
-                    .help(row.outboundName)
-            }
-            .width(min: 80, ideal: 140)
-            .customizationID("outbound")
+            Group {
+                TableColumn("Outbound", value: \RequestRow.outboundName) { row in
+                    Text(row.outboundName)
+                        .lineLimit(1)
+                        .help(row.outboundName)
+                }
+                .width(min: 80, ideal: 140)
+                .customizationID("outbound")
 
-            TableColumn("Rule Set", value: \.ruleSetName) { row in
-                Text(row.ruleSetName)
-                    .lineLimit(1)
-                    .help(row.ruleSetName)
+                TableColumn("Rule Set", value: \RequestRow.ruleSetName) { row in
+                    Text(row.ruleSetName)
+                        .lineLimit(1)
+                        .help(row.ruleSetName)
+                }
+                .width(min: 80, ideal: 140)
+                .customizationID("ruleSet")
+
+                TableColumn("Upload", value: \RequestRow.bytesOut) { row in
+                    Text(Formatting.formatBytes(row.bytesOut))
+                        .monospacedDigit()
+                }
+                .width(min: 64, ideal: 80, max: 120)
+                .customizationID("upload")
+
+                TableColumn("Download", value: \RequestRow.bytesIn) { row in
+                    Text(Formatting.formatBytes(row.bytesIn))
+                        .monospacedDigit()
+                }
+                .width(min: 64, ideal: 80, max: 120)
+                .customizationID("download")
+
+                TableColumn("Close Reason", value: \RequestRow.closeReason) { row in
+                    Text(row.closeReason)
+                        .lineLimit(1)
+                        .help(row.closeReason)
+                }
+                .width(min: 80, ideal: 200)
+                .customizationID("closeReason")
             }
-            .width(min: 80, ideal: 140)
-            .customizationID("ruleSet")
         }
         .contextMenu(forSelectionType: RequestRow.ID.self) { ids in
             if !ids.isEmpty {
@@ -133,6 +203,10 @@ struct RequestsTable: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(hosts(for: ids, in: rows), forType: .string)
                 }
+                Button("Show Logs", systemImage: "list.bullet.rectangle") {
+                    showLogs(ids)
+                }
+                .disabled(ids.isDisjoint(with: loggedIDs))
             }
         }
         .onCopyCommand {
@@ -142,6 +216,9 @@ struct RequestsTable: View {
 
     private var rows: [RequestRow] {
         var rows = requests.reversed().map(row(for:))
+        if !focusedIDs.isEmpty {
+            rows.removeAll { !focusedIDs.contains($0.id) }
+        }
         if !searchText.isEmpty {
             rows.removeAll { !$0.matches(searchText) }
         }
@@ -154,9 +231,16 @@ struct RequestsTable: View {
             id: request.id,
             timestamp: request.timestamp,
             process: request.process,
+            device: request.device,
             host: request.host,
             port: request.port,
             protocolName: protocolName(for: request.protocol),
+            state: request.state,
+            failed: request.closeReason == .failed,
+            stateName: request.closeReason == .failed ? String(localized: "Failed") : stateName(for: request.state),
+            closeReason: closeReason(for: request),
+            bytesOut: request.bytesOut,
+            bytesIn: request.bytesIn,
             routeName: request.routeTarget.tagText,
             routeColor: request.routeTarget.tagColor,
             outboundName: request.routeTarget.outboundName(
@@ -175,6 +259,23 @@ struct RequestsTable: View {
         case .udp: String(localized: "UDP")
         case .quic: String(localized: "QUIC")
         case .unknown: ""
+        }
+    }
+
+    private func stateName(for state: TunnelRequestState) -> String {
+        switch state {
+        case .connecting: String(localized: "Connecting")
+        case .established: String(localized: "Connected")
+        case .closed: String(localized: "Closed")
+        }
+    }
+
+    private func closeReason(for request: ActivityMonitorModel.Request) -> String {
+        switch request.closeReason {
+        case .failed: request.closeDetail ?? String(localized: "Failed")
+        case .idleTimeout: String(localized: "Idle Timeout")
+        case .pressure: String(localized: "Resource Limit")
+        case nil: ""
         }
     }
 

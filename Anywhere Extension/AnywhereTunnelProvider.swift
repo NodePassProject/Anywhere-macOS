@@ -42,10 +42,10 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
             do {
                 try JSONDecoder().decode(AWCoreSnapshot.self, from: data).apply()
             } catch {
-                logger.report("[AWCore] Snapshot apply failed", error: error)
+                logger.report(.awCore, "Snapshot apply failed", error: error)
             }
         } else {
-            logger.info("[AWCore] No snapshot in start options; using the persisted store")
+            logger.info(.awCore, "No snapshot in start options; using the persisted store")
         }
         try await super.startTunnel(options: options)
         setTunnelUp(true)
@@ -65,7 +65,7 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
             do {
                 try snapshot.apply()
             } catch {
-                logger.report("[AWCore] Snapshot apply failed", error: error)
+                logger.report(.awCore, "Snapshot apply failed", error: error)
             }
             syncGateway()
             return Data()

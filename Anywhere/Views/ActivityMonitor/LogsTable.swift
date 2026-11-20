@@ -13,7 +13,10 @@ nonisolated struct LogRow: Identifiable, Sendable {
     let id: UUID
     let timestamp: Date
     let level: TunnelLogLevel
+    let scope: String
+    let subject: String
     let message: String
+    let requestID: UUID?
 
     var severity: Int {
         switch level {
@@ -27,7 +30,10 @@ nonisolated struct LogRow: Identifiable, Sendable {
 struct LogsTable: View {
     let logs: [ActivityMonitorModel.Log]
     let searchText: String
+    let focusedIDs: Set<UUID>
+    let requestIDs: Set<UUID>
     @Binding var sortOrder: [KeyPathComparator<LogRow>]
+    let showRequests: (Set<UUID>) -> Void
 
     @State private var selection = Set<LogRow.ID>()
     @AppStorage("activityMonitorLogColumns") private var columnCustomization: TableColumnCustomization<LogRow>
@@ -53,6 +59,19 @@ struct LogsTable: View {
             .width(min: 72, ideal: 88, max: 120)
             .customizationID("level")
 
+            TableColumn("Category", value: \.scope)
+                .width(min: 56, ideal: 80, max: 140)
+                .customizationID("category")
+
+            TableColumn("Subject", value: \.subject) { row in
+                Text(row.subject)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(row.subject)
+            }
+            .width(min: 80, ideal: 160, max: 320)
+            .customizationID("subject")
+
             TableColumn("Message", value: \.message) { row in
                 Text(row.message)
                     .lineLimit(1)
@@ -67,6 +86,11 @@ struct LogsTable: View {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text(for: ids, in: rows), forType: .string)
                 }
+                let requests = Set(rows.lazy.filter { ids.contains($0.id) }.compactMap(\.requestID))
+                Button("Show Request", systemImage: "arrow.left.arrow.right") {
+                    showRequests(requests)
+                }
+                .disabled(requests.isDisjoint(with: requestIDs))
             }
         }
         .onCopyCommand {
@@ -75,9 +99,18 @@ struct LogsTable: View {
     }
 
     private var rows: [LogRow] {
-        var rows = logs.reversed().map { LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, message: $0.message) }
+        var rows = logs.reversed().map {
+            LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, scope: $0.scope, subject: $0.subject, message: $0.message, requestID: $0.requestID)
+        }
+        if !focusedIDs.isEmpty {
+            rows.removeAll { row in
+                row.requestID.map(focusedIDs.contains) != true
+            }
+        }
         if !searchText.isEmpty {
-            rows.removeAll { !$0.message.localizedStandardContains(searchText) }
+            rows.removeAll { row in
+                ![row.scope, row.subject, row.message].contains { $0.localizedStandardContains(searchText) }
+            }
         }
         rows.sort(using: sortOrder)
         return rows
@@ -96,7 +129,7 @@ private extension LogRow {
         case .warning: "WARN"
         case .error: "ERROR"
         }
-        return "\(time) [\(level)] \(message)"
+        return "\(time) [\(level)] \(LogEvent.line(scope: scope, subject: subject, message: message, cause: nil))"
     }
 }
 

@@ -29,19 +29,19 @@ nonisolated final class SleepAssertion: Sendable {
                     &id
                 )
                 guard status == kIOReturnSuccess else {
-                    logger.error("[Gateway] Sleep assertion could not be created: \(status)")
+                    logger.error(.gateway, "Sleep assertion could not be created: \(status)")
                     return
                 }
                 held = id
-                logger.info("[Gateway] Preventing idle sleep")
+                logger.info(.gateway, "Preventing idle sleep")
             } else {
                 guard let id = held else { return }
                 held = nil
                 let status = IOPMAssertionRelease(id)
                 if status != kIOReturnSuccess {
-                    logger.error("[Gateway] Sleep assertion could not be released: \(status)")
+                    logger.error(.gateway, "Sleep assertion could not be released: \(status)")
                 }
-                logger.info("[Gateway] Allowing idle sleep")
+                logger.info(.gateway, "Allowing idle sleep")
             }
         }
     }

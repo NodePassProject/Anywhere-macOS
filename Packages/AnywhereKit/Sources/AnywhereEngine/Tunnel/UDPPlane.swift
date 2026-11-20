@@ -31,7 +31,7 @@ package actor UDPPlane {
     
     nonisolated private let bufferLedger = UDPBufferLedger(budget: TunnelConstants.udpGlobalBufferBudget)
 
-    private var udpPressureLog = PressureEventThrottle(message: "[UDP] Flow table full")
+    private var udpPressureLog = PressureEventThrottle(scope: .udp, message: "Flow table full")
 
     private struct PendingDatagrams {
         var datagrams: [InboundDatagram] = []
@@ -153,7 +153,7 @@ package actor UDPPlane {
         guard pendingResolutions.count < TunnelLimits.udpMaxPendingResolutions else {
             if !pendingResolutionCapWarned {
                 pendingResolutionCapWarned = true
-                logger.warning("[UDP] Pending-resolution table full")
+                logger.warning(.udp, "Pending-resolution table full")
             }
             return false
         }
@@ -370,20 +370,12 @@ package actor UDPPlane {
 
         guard makeRoomForNewFlow() else { return }
 
-        stack.requestLog.record(
-            source: source,
-            protocol: .udp,
-            host: policyHost,
-            port: dstPort,
-            routeTarget: routeTarget,
-            ruleSetName: ruleSetName
-        )
-
         let flow = UDPFlow(
             stack: stack,
             plane: self,
             ledger: bufferLedger,
             flowKey: flowKey,
+            source: source,
             dstHost: dstHost,
             sniffedHost: sniffedServerName,
             isQUIC: isQUIC,
@@ -498,7 +490,7 @@ package actor UDPPlane {
             guard pendingSniffs.count < TunnelLimits.udpMaxPendingSniffs else {
                 if !pendingSniffCapWarned {
                     pendingSniffCapWarned = true
-                    logger.warning("[UDP] Pending-sniff table full")
+                    logger.warning(.udp, "Pending-sniff table full")
                 }
                 return .finished(serverName: nil)
             }
@@ -592,8 +584,8 @@ package actor UDPPlane {
         for victim in victims {
             guard let flow = flows[victim.handle], ObjectIdentifier(flow) == victim.id else { continue }
             flows.removeValue(forKey: victim.handle)
-            logger.warning("[UDP] Uplink buffer full")
-            Task { await flow.close() }
+            logger.warning(.udp, "Uplink buffer full")
+            Task { await flow.evict() }
         }
     }
     
@@ -619,7 +611,7 @@ package actor UDPPlane {
             udpPressureLog.noteDropped(now: now, logger: logger)
             return false
         }
-        Task { await flow.close() }
+        Task { await flow.evict() }
         return true
     }
 
@@ -827,17 +819,12 @@ package actor UDPPlane {
 
         guard makeRoomForNewFlow() else { return true }
 
-        stack.requestLog.record(
-            source: stack.requestSource(for: flowKey.origin),
-            protocol: .udp, host: upstream, port: dstPort,
-            routeTarget: routeTarget, ruleSetName: ruleSetName
-        )
-
         let flow = UDPFlow(
             stack: stack,
             plane: self,
             ledger: bufferLedger,
             flowKey: flowKey,
+            source: stack.requestSource(for: flowKey.origin),
             dstHost: upstream,
             configuration: flowConfiguration,
             routeTarget: routeTarget,

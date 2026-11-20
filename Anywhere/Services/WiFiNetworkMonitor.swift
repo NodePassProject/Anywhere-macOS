@@ -33,7 +33,7 @@ final class WiFiNetworkMonitor: NSObject {
             try wifiClient.startMonitoringEvent(with: .ssidDidChange)
             try wifiClient.startMonitoringEvent(with: .linkDidChange)
         } catch {
-            logger.report("[WiFi] Event monitoring failed", error: error)
+            logger.report(.wifi, "Event monitoring failed", error: error)
         }
     }
 

@@ -17,7 +17,7 @@ struct ConnectionStatsView: View {
 
     private static let tcpConnectionCeiling = Double(TunnelLimits.tcpMaxConnections)
     private static let udpConnectionCeiling = Double(TunnelLimits.udpMaxFlows)
-    private static let memoryCeiling: Double = 50 * 1024 * 1024
+    private static let memoryCeiling = Double(TunnelLimits.memoryLimit)
 
     @State private var availableWidth: CGFloat?
 

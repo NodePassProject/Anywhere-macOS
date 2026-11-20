@@ -36,7 +36,7 @@ final class SoftwareUpdater {
         automaticallyChecksForUpdates = controller.updater.automaticallyChecksForUpdates
 
         guard isConfigured else {
-            logger.info("[Update] SUFeedURL or SUPublicEDKey is empty, updater not started")
+            logger.info(.update, "SUFeedURL or SUPublicEDKey is empty, updater not started")
             return
         }
         controller.startUpdater()
