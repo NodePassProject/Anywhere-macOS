@@ -11,6 +11,7 @@ import AnywhereData
 
 struct ContentView: View {
     @Environment(DeepLinkManager.self) private var deepLinkManager
+    @Environment(AppSettings.self) private var settings
 
     @State private var deepLinkSheet: DeepLinkSheet?
     @State private var selectedPage = UserDefaults.standard.string(forKey: "initialPage").flatMap(Page.init(rawValue:)) ?? .launchpad
@@ -26,10 +27,17 @@ struct ContentView: View {
         .overlay(alignment: .leading) {
             FloatingPageSwitcher(selection: $selectedPage)
         }
-        .background(
-            BackgroundGradient()
-                .ignoresSafeArea()
-        )
+        .background {
+            Group {
+                switch settings.theme.backgroundStyle {
+                case .gradient:
+                    BackgroundGradient()
+                case .material:
+                    WindowMaterial()
+                }
+            }
+            .ignoresSafeArea()
+        }
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .frame(minWidth: 720, minHeight: 480)
         .sheet(item: $deepLinkSheet) { sheet in

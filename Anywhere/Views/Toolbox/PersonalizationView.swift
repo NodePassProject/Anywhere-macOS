@@ -145,13 +145,22 @@ struct PersonalizationView: View {
 
     @ViewBuilder
     private var themeSections: some View {
-        Section("Background (Light)") {
-            ColorPicker("Top", selection: color(\.homeBackgroundLightStart, default: .homeBackgroundStart, in: .light), supportsOpacity: false)
-            ColorPicker("Bottom", selection: color(\.homeBackgroundLightEnd, default: .homeBackgroundEnd, in: .light), supportsOpacity: false)
+        Section {
+            Picker("Background", selection: $theme.backgroundStyle) {
+                ForEach(Theme.BackgroundStyle.allCases) { style in
+                    Text(style.title).tag(style)
+                }
+            }
         }
-        Section("Background (Dark)") {
-            ColorPicker("Top", selection: color(\.homeBackgroundDarkStart, default: .homeBackgroundStart, in: .dark), supportsOpacity: false)
-            ColorPicker("Bottom", selection: color(\.homeBackgroundDarkEnd, default: .homeBackgroundEnd, in: .dark), supportsOpacity: false)
+        if theme.backgroundStyle == .gradient {
+            Section("Background (Light)") {
+                ColorPicker("Top", selection: color(\.homeBackgroundLightStart, default: .homeBackgroundStart, in: .light), supportsOpacity: false)
+                ColorPicker("Bottom", selection: color(\.homeBackgroundLightEnd, default: .homeBackgroundEnd, in: .light), supportsOpacity: false)
+            }
+            Section("Background (Dark)") {
+                ColorPicker("Top", selection: color(\.homeBackgroundDarkStart, default: .homeBackgroundStart, in: .dark), supportsOpacity: false)
+                ColorPicker("Bottom", selection: color(\.homeBackgroundDarkEnd, default: .homeBackgroundEnd, in: .dark), supportsOpacity: false)
+            }
         }
         Section("Stat Card (Light)") {
             ColorPicker("Background", selection: color(\.statCardBackgroundLight, default: .statCardBackground, in: .light), supportsOpacity: true)
@@ -189,9 +198,7 @@ struct PersonalizationView: View {
         let size = CGSize(width: 170, height: 170 / Self.windowAspectRatio)
         return VStack {
             RoundedRectangle(cornerRadius: 16)
-                .fill(
-                    LinearGradient(colors: theme.homeBackground(for: colorScheme), startPoint: .top, endPoint: .bottom)
-                )
+                .fill(swatchBackground(for: colorScheme))
                 .frame(width: size.width, height: size.height)
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
@@ -209,6 +216,15 @@ struct PersonalizationView: View {
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private func swatchBackground(for colorScheme: ColorScheme) -> AnyShapeStyle {
+        switch theme.backgroundStyle {
+        case .gradient:
+            AnyShapeStyle(LinearGradient(colors: theme.homeBackground(for: colorScheme), startPoint: .top, endPoint: .bottom))
+        case .material:
+            AnyShapeStyle(.thinMaterial)
         }
     }
 

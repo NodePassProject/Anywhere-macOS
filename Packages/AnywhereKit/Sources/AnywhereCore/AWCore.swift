@@ -254,6 +254,18 @@ package nonisolated enum AWCore {
         }
     }
 
+    package static func getThemeBackgroundStyle() -> String? {
+        store.string(forKey: "themeBackgroundStyle")
+    }
+
+    package static func setThemeBackgroundStyle(_ rawValue: String?) {
+        if let rawValue {
+            store.set(rawValue, forKey: "themeBackgroundStyle")
+        } else {
+            store.removeObject(forKey: "themeBackgroundStyle")
+        }
+    }
+
     // Tunnel
     package static func getActiveConfigurationData() -> Data? {
         store.data(forKey: .activeConfiguration)

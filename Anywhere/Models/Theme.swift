@@ -9,6 +9,21 @@ import SwiftUI
 import AnywhereCore
 
 struct Theme: Equatable {
+    enum BackgroundStyle: String, CaseIterable, Identifiable {
+        case gradient
+        case material
+
+        var id: Self { self }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .gradient: "Gradient"
+            case .material: "System Material"
+            }
+        }
+    }
+
+    var backgroundStyle = BackgroundStyle.gradient
     var homeBackgroundLightStart: Color?
     var homeBackgroundLightEnd: Color?
     var homeBackgroundDarkStart: Color?
@@ -36,6 +51,7 @@ struct Theme: Equatable {
 
     static func load() -> Theme {
         Theme(
+            backgroundStyle: AWCore.getThemeBackgroundStyle().flatMap(BackgroundStyle.init(rawValue:)) ?? .gradient,
             homeBackgroundLightStart: color(.homeBackgroundLightStart),
             homeBackgroundLightEnd: color(.homeBackgroundLightEnd),
             homeBackgroundDarkStart: color(.homeBackgroundDarkStart),
@@ -46,6 +62,7 @@ struct Theme: Equatable {
     }
 
     func store() {
+        AWCore.setThemeBackgroundStyle(backgroundStyle == .gradient ? nil : backgroundStyle.rawValue)
         AWCore.setThemeColorData(.homeBackgroundLightStart, homeBackgroundLightStart?.archivedData)
         AWCore.setThemeColorData(.homeBackgroundLightEnd, homeBackgroundLightEnd?.archivedData)
         AWCore.setThemeColorData(.homeBackgroundDarkStart, homeBackgroundDarkStart?.archivedData)
