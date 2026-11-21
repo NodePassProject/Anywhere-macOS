@@ -79,6 +79,13 @@ final class MenuBarController: NSObject {
         )
         openItem.target = self
 
+        let activityMonitorItem = NSMenuItem(
+            title: String(localized: "Activity Monitor"),
+            action: #selector(openActivityMonitor),
+            keyEquivalent: ""
+        )
+        activityMonitorItem.target = self
+
         let quitItem = NSMenuItem(
             title: String(localized: "Quit Anywhere"),
             action: #selector(NSApplication.terminate(_:)),
@@ -93,6 +100,8 @@ final class MenuBarController: NSObject {
             proxyMenuItem,
             .separator(),
             openItem,
+            activityMonitorItem,
+            .separator(),
             quitItem,
         ]
         return menu
@@ -289,6 +298,11 @@ final class MenuBarController: NSObject {
 
     @objc private func openMainWindow() {
         EnvironmentValues().openWindow(id: "main")
+        NSApplication.shared.activate()
+    }
+
+    @objc private func openActivityMonitor() {
+        EnvironmentValues().openWindow(id: ActivityMonitorView.windowID)
         NSApplication.shared.activate()
     }
 }
