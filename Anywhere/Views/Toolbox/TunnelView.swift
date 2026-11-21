@@ -45,6 +45,9 @@ private struct DNSDraft: Equatable {
     var echMode = AWCore.getECHDNSMode()
     var echUDP = AWCore.getECHDNSUDPServer()
     var echDoH = AWCore.getECHDNSDoHURL()
+    var localRequestMode = AWCore.getLocalRequestDNSMode()
+    var localRequestUDP = AWCore.getLocalRequestDNSUDPServer()
+    var localRequestDoH = AWCore.getLocalRequestDNSDoHURL()
     var fallbackMode = AWCore.getFallbackDNSMode()
     var fallbackServer = AWCore.getFallbackDNSServer()
 
@@ -56,6 +59,8 @@ private struct DNSDraft: Equatable {
         draft.proxyDoH = Self.normalized(proxyDoH, empty: DNSUpstream.defaultDoHURL)
         draft.echUDP = Self.normalized(echUDP, empty: DNSUpstream.defaultUDPServer)
         draft.echDoH = Self.normalized(echDoH, empty: DNSUpstream.defaultDoHURL)
+        draft.localRequestUDP = Self.normalized(localRequestUDP, empty: DNSUpstream.defaultUDPServer)
+        draft.localRequestDoH = Self.normalized(localRequestDoH, empty: DNSUpstream.defaultDoHURL)
         draft.fallbackServer = Self.normalized(fallbackServer, empty: DNSUpstream.defaultUDPServer)
         return draft
     }
@@ -70,6 +75,9 @@ private struct DNSDraft: Equatable {
         AWCore.setECHDNSMode(echMode)
         AWCore.setECHDNSUDPServer(echUDP)
         AWCore.setECHDNSDoHURL(echDoH)
+        AWCore.setLocalRequestDNSMode(localRequestMode)
+        AWCore.setLocalRequestDNSUDPServer(localRequestUDP)
+        AWCore.setLocalRequestDNSDoHURL(localRequestDoH)
         AWCore.setFallbackDNSMode(fallbackMode)
         AWCore.setFallbackDNSServer(fallbackServer)
     }
@@ -249,6 +257,9 @@ struct TunnelView: View {
         }
         Section("ECH") {
             resolverRows(mode: $dnsDraft.echMode, udp: $dnsDraft.echUDP, doh: $dnsDraft.echDoH)
+        }
+        Section("Local Requests") {
+            resolverRows(mode: $dnsDraft.localRequestMode, udp: $dnsDraft.localRequestUDP, doh: $dnsDraft.localRequestDoH)
         }
         Section("Fallback") {
             Picker("Resolver", selection: $dnsDraft.fallbackMode) {
