@@ -18,10 +18,20 @@ struct TrustedNetworkView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
 
+    @State private var proxyModeDraft = AWCore.getTrustedNetworkProxyMode()
     @State private var ssidDrafts: [TrustedSSIDDraft] = []
 
     var body: some View {
         Form {
+            Section {
+                Picker("Mode", selection: $proxyModeDraft) {
+                    ForEach([ProxyMode.direct, ProxyMode.strictDirect], id: \.self) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+            } footer: {
+                Text("The mode Anywhere switches to on trusted networks.")
+            }
             Section {
                 DraftTable($ssidDrafts, value: \.value, prompt: "SSID", emptyText: "No trusted SSIDs") {
                     TrustedSSIDDraft(value: "")
@@ -30,7 +40,7 @@ struct TrustedNetworkView: View {
                 Text("Trusted SSIDs")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("When connected to a trusted SSID, enable Direct Mode.")
+                    Text("When connected to a trusted SSID, switch to the mode for trusted networks.")
                     if wifiNetworkMonitor.isAccessDenied {
                         Text("Anywhere cannot read the Wi-Fi name. Please allow Anywhere to access Location Services in System Settings.")
                             .foregroundStyle(.red)
@@ -71,8 +81,17 @@ struct TrustedNetworkView: View {
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { return nil }
             return trimmed
         }
-        guard ssids != AWCore.getTrustedSSIDs() else { return }
-        AWCore.setTrustedSSIDs(ssids)
-        AWNotificationCenter.post(.tunnelSettings)
+        var settingsChanged = false
+        if proxyModeDraft != AWCore.getTrustedNetworkProxyMode() {
+            AWCore.setTrustedNetworkProxyMode(proxyModeDraft)
+            settingsChanged = true
+        }
+        if ssids != AWCore.getTrustedSSIDs() {
+            AWCore.setTrustedSSIDs(ssids)
+            settingsChanged = true
+        }
+        if settingsChanged {
+            AWNotificationCenter.post(.tunnelSettings)
+        }
     }
 }

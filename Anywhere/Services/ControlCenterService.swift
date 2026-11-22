@@ -118,6 +118,7 @@ final class ControlCenterService {
         let proxyMode = AWCore.getProxyMode()
         guard proxyMode != publishedProxyMode else { return }
         publishedProxyMode = proxyMode
-        ControlCenter.shared.reloadControls(ofKind: ControlCenterBridge.Kind.modeToggle)
+        ControlCenter.shared.reloadControls(ofKind: ControlCenterBridge.Kind.globalModeToggle)
+        ControlCenter.shared.reloadControls(ofKind: ControlCenterBridge.Kind.directModeToggle)
     }
 }

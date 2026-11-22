@@ -52,7 +52,6 @@ struct RoutingRuleSetDraft: Identifiable, Equatable {
 struct RoutingDraft: Equatable {
     static let adBlockRuleSetId = "ADBlock"
 
-    var isGlobalMode = false
     var bypassCountryCode = ""
     var assignments: [String: String] = [:]
     var ruleSets: [RoutingRuleSetDraft] = []
@@ -60,7 +59,6 @@ struct RoutingDraft: Equatable {
     init() {}
 
     init(store: RoutingRuleSetStore) {
-        isGlobalMode = AWCore.getProxyMode() == .global
         bypassCountryCode = store.bypassCountryCode
         assignments = Dictionary(uniqueKeysWithValues: store.ruleSets.compactMap { ruleSet in
             ruleSet.assignedConfigurationId.map { (ruleSet.id, $0) }
@@ -77,10 +75,6 @@ struct RoutingDraft: Equatable {
     }
 
     func store(changesFrom initial: RoutingDraft, in store: RoutingRuleSetStore, using operations: RoutingRuleSetOperations) {
-        if isGlobalMode != initial.isGlobalMode {
-            AWCore.setProxyMode(isGlobalMode ? .global : .rule)
-            AWNotificationCenter.post(.tunnelSettings)
-        }
         if bypassCountryCode != initial.bypassCountryCode {
             operations.setBypassCountryCode(bypassCountryCode)
         }

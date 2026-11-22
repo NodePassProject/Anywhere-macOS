@@ -71,7 +71,6 @@ struct RoutingView: View {
                         rules: ruleSet.ruleDrafts,
                         assignment: assignment(for: ruleSet.wrappedValue.id.uuidString),
                         isReadOnly: ruleSet.wrappedValue.isSubscribed,
-                        isAssignmentDisabled: draft.isGlobalMode,
                         subscriptionURL: ruleSet.wrappedValue.ruleSet.subscriptionURL,
                         update: { try await update(ruleSet) }
                     )
@@ -222,9 +221,6 @@ struct RoutingView: View {
     @ViewBuilder
     private var generalSections: some View {
         Section {
-            Toggle(isOn: $draft.isGlobalMode) {
-                TextWithColorfulIcon(title: "Global Mode", systemName: "arrow.triangle.merge", foregroundStyle: .white, backgroundStyle: Color.orange.gradient)
-            }
             Picker(selection: $draft.bypassCountryCode) {
                 Text("Disable").tag("")
                 ForEach(CountryBypassCatalog.shared.supportedCountryCodes, id: \.self) { code in
@@ -233,7 +229,6 @@ struct RoutingView: View {
             } label: {
                 TextWithColorfulIcon(title: "Country Bypass", systemName: "globe.americas.fill", foregroundStyle: .white, backgroundStyle: Color.blue.gradient)
             }
-            .disabled(draft.isGlobalMode)
         }
         Section {
             ForEach(routingRuleSetStore.builtInServiceRuleSets.filter { !$0.isCustom }) { ruleSet in
@@ -247,7 +242,6 @@ struct RoutingView: View {
                 }
             }
         }
-        .disabled(draft.isGlobalMode)
         if !draft.ruleSets.isEmpty {
             Section {
                 ForEach(draft.ruleSets) { ruleSet in
@@ -262,7 +256,6 @@ struct RoutingView: View {
                     }
                 }
             }
-            .disabled(draft.isGlobalMode)
         }
     }
 

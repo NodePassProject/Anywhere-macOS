@@ -121,12 +121,8 @@ struct ToolboxView: View {
             return coreStatus.iCloudSyncEnabled
                 ? ToolStatus(String(localized: "iCloud Sync On"), .on)
                 : ToolStatus(String(localized: "iCloud Sync Off"), .off)
-        case .routing:
-            switch coreStatus.proxyMode {
-            case .rule: return ToolStatus(String(localized: "Proxy Mode"), .neutral)
-            case .global: return ToolStatus(String(localized: "Global Mode"), .neutral)
-            default: return nil
-            }
+        case .tunnel:
+            return ToolStatus(coreStatus.proxyMode.title, .neutral)
         case .mitm:
             guard mitmRuleSetStore.isEnabled else { return ToolStatus(String(localized: "Off"), .off) }
             let count = mitmRuleSetStore.ruleSets.count
@@ -150,7 +146,7 @@ struct ToolboxView: View {
             return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
         case .about:
             return ToolStatus(Self.version, .neutral)
-        case .personalization, .tunnel, .purify, .diagnosis:
+        case .personalization, .purify, .routing, .diagnosis:
             return nil
         }
     }

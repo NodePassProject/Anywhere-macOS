@@ -26,11 +26,6 @@ final class AppSettings {
         }
     }
 
-    var isGlobalMode: Bool {
-        get { proxyMode == .global }
-        set { proxyMode = newValue ? .global : .rule }
-    }
-
     @ObservationIgnored private var tunnelSettingsObserver: Task<Void, Never>?
 
     init() {

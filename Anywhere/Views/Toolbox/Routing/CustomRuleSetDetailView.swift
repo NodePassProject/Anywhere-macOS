@@ -15,7 +15,6 @@ struct CustomRuleSetDetailView: View {
     @Binding var assignment: String?
     var isNameDisabled = false
     var isReadOnly = false
-    var isAssignmentDisabled = false
     var subscriptionURL: URL?
     var update: (() async throws -> Void)?
 
@@ -30,7 +29,6 @@ struct CustomRuleSetDetailView: View {
             LabeledContent("Route To") {
                 AssignmentMenuButton(selection: $assignment)
             }
-            .disabled(isAssignmentDisabled)
         }
         if let subscriptionURL {
             Section("Subscription") {

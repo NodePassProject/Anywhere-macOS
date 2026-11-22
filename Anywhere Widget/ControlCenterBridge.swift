@@ -12,7 +12,8 @@ import AnywhereCore
 nonisolated enum ControlCenterBridge {
     enum Kind {
         static let vpnToggle = "\(AWCore.Identifier.bundle).Widget.VPNToggle"
-        static let modeToggle = "\(AWCore.Identifier.bundle).Widget.ModeToggle"
+        static let globalModeToggle = "\(AWCore.Identifier.bundle).Widget.GlobalModeToggle"
+        static let directModeToggle = "\(AWCore.Identifier.bundle).Widget.DirectModeToggle"
     }
 
     enum Request: String, Sendable {
