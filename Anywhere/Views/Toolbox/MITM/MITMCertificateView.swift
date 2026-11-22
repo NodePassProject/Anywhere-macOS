@@ -30,12 +30,17 @@ nonisolated private struct CertificateDocument: FileDocument {
 
 struct MITMCertificateView: View {
     private static let fileName = "AnywhereRootCertificate"
+    private static let defaultName = "Anywhere Root Certificate"
 
     @Environment(\.controlActiveState) private var controlActiveState
     @Environment(MITMCertificateController.self) private var controller
 
     @State private var exportedDocument: CertificateDocument?
     @State private var isExporting = false
+    @State private var isImporting = false
+    @State private var pendingImport: Data?
+    @State private var importPassword = ""
+    @State private var showImportPassword = false
     @State private var showRegenerateConfirm = false
     @State private var showDeleteConfirm = false
     @State private var errorMessage: String?
@@ -84,6 +89,17 @@ struct MITMCertificateView: View {
             } message: {
                 Text("Any previously installed certificate will stop working until you install the new one.")
             }
+            .alert("Import Certificate", isPresented: $showImportPassword) {
+                SecureField("Password", text: $importPassword)
+                Button("Import") {
+                    importCertificate()
+                }
+                Button("Cancel", role: .cancel) {
+                    clearPendingImport()
+                }
+            } message: {
+                Text("Enter the password for the certificate file.")
+            }
             .alert("Delete Certificate", isPresented: $showDeleteConfirm) {
                 Button("Delete", role: .destructive) {
                     controller.delete()
@@ -103,18 +119,18 @@ struct MITMCertificateView: View {
         }
         if controller.hasCA {
             Section {
-                Button("Install Certificate") {
+                Button("Install Certificate", systemImage: "square.and.arrow.down") {
                     installCertificate()
                 }
-                Button("Export Certificate") {
+                Button("Export Certificate", systemImage: "square.and.arrow.up") {
                     exportCertificate()
                 }
             }
             Section {
-                Button("Regenerate Certificate") {
+                Button("Regenerate Certificate", systemImage: "arrow.clockwise") {
                     showRegenerateConfirm = true
                 }
-                Button("Delete Certificate", role: .destructive) {
+                Button("Delete Certificate", systemImage: "trash", role: .destructive) {
                     showDeleteConfirm = true
                 }
             }
@@ -122,6 +138,12 @@ struct MITMCertificateView: View {
             Section {
                 Button("Generate Certificate", systemImage: "plus") {
                     perform { try controller.ensureCA() }
+                }
+                Button("Import Certificate", systemImage: "square.and.arrow.down") {
+                    isImporting = true
+                }
+                .fileImporter(isPresented: $isImporting, allowedContentTypes: [.pkcs12]) { result in
+                    handleImportedFile(result)
                 }
             }
         }
@@ -136,10 +158,10 @@ struct MITMCertificateView: View {
 
     private var statusSubtitle: String {
         if !controller.hasCA {
-            return String(localized: "Generate a certificate to begin.")
+            return String(localized: "Generate or import a certificate to begin.")
         }
         return controller.isTrusted
-            ? String(localized: "Anywhere Root Certificate is installed and trusted.")
+            ? String(localized: "\(controller.name ?? Self.defaultName) is installed and trusted.")
             : String(localized: "Install the certificate and set it to Always Trust in Keychain Access to use MITM.")
     }
 
@@ -151,6 +173,40 @@ struct MITMCertificateView: View {
         } catch {
             errorMessage = String(describing: error)
         }
+    }
+
+    private func handleImportedFile(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let accessing = url.startAccessingSecurityScopedResource()
+            defer { if accessing { url.stopAccessingSecurityScopedResource() } }
+            pendingImport = try Data(contentsOf: url)
+            importPassword = ""
+            showImportPassword = true
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importCertificate() {
+        defer { clearPendingImport() }
+        guard let data = pendingImport else { return }
+        do {
+            try controller.importCertificate(data, password: importPassword)
+        } catch AnywhereError.certificate(.incorrectPassword) {
+            errorMessage = String(localized: "Incorrect password.")
+        } catch AnywhereError.certificate(.importFailed) {
+            errorMessage = String(localized: "Invalid certificate file.")
+        } catch AnywhereError.certificate(.unusableAuthority(let detail)) {
+            errorMessage = String(localized: "This certificate cannot be used as a root certificate.") + "\n" + detail
+        } catch {
+            errorMessage = String(describing: error)
+        }
+    }
+
+    private func clearPendingImport() {
+        pendingImport = nil
+        importPassword = ""
     }
 
     private func installCertificate() {

@@ -17,9 +17,11 @@ final class MITMCertificateController {
 
     private(set) var hasCA = false
     private(set) var isTrusted = false
+    private(set) var name: String?
 
     init() {
         (hasCA, isTrusted) = currentState()
+        name = store.certificateName()
         activationObserver = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
                 guard let self else { return }
@@ -34,6 +36,7 @@ final class MITMCertificateController {
 
     func refresh() {
         let (exists, trustedNow) = currentState()
+        name = store.certificateName()
         guard exists != hasCA || trustedNow != isTrusted else { return }
         hasCA = exists
         isTrusted = trustedNow
@@ -47,6 +50,13 @@ final class MITMCertificateController {
 
     func regenerate() throws {
         _ = try store.regenerate()
+        isTrusted = false
+        AWNotificationCenter.post(.mitm)
+        refresh()
+    }
+
+    func importCertificate(_ data: Data, password: String) throws {
+        _ = try store.importCA(pkcs12: data, password: password)
         isTrusted = false
         AWNotificationCenter.post(.mitm)
         refresh()

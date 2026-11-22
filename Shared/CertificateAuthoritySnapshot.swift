@@ -33,14 +33,13 @@ nonisolated struct CertificateAuthoritySnapshot: Codable, Sendable, Equatable {
 // MARK: - Key
 
 nonisolated enum CertificateAuthorityKey {
-    private static var attributes: [String: Any] {
-        [
+    private static let rsaPrivateKeyPrefix: UInt8 = 0x30
+
+    static func generate() throws -> SecKey {
+        let attributes: [String: Any] = [
             kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
             kSecAttrKeySizeInBits as String: 256,
         ]
-    }
-
-    static func generate() throws -> SecKey {
         var error: Unmanaged<CFError>?
         guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &error) else {
             throw AnywhereError.certificate(.keyGenerationFailed(detail: description(of: error)))
@@ -49,8 +48,10 @@ nonisolated enum CertificateAuthorityKey {
     }
 
     static func key(from data: Data) throws -> SecKey {
-        var attributes = attributes
-        attributes[kSecAttrKeyClass as String] = kSecAttrKeyClassPrivate
+        let attributes: [String: Any] = [
+            kSecAttrKeyType as String: data.first == rsaPrivateKeyPrefix ? kSecAttrKeyTypeRSA : kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeyClass as String: kSecAttrKeyClassPrivate,
+        ]
         var error: Unmanaged<CFError>?
         guard let key = SecKeyCreateWithData(data as CFData, attributes as CFDictionary, &error) else {
             throw AnywhereError.certificate(.keyGenerationFailed(detail: description(of: error)))
@@ -88,6 +89,10 @@ nonisolated struct SnapshotCertificateStorage: MITMCertificateStorage {
     }
 
     func generatePrivateKey() throws -> SecKey {
+        throw AnywhereError.certificate(.keyGenerationFailed(detail: "The certificate authority is provided by the app."))
+    }
+
+    func writePrivateKey(_ key: SecKey) throws {
         throw AnywhereError.certificate(.keyGenerationFailed(detail: "The certificate authority is provided by the app."))
     }
 

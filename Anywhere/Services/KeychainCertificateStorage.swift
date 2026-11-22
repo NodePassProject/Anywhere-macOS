@@ -19,11 +19,15 @@ nonisolated struct KeychainCertificateStorage: MITMCertificateStorage {
 
     func generatePrivateKey() throws -> SecKey {
         let key = try CertificateAuthorityKey.generate()
+        try writePrivateKey(key)
+        return key
+    }
+
+    func writePrivateKey(_ key: SecKey) throws {
         guard let data = CertificateAuthorityKey.data(from: key) else {
             throw AnywhereError.certificate(.keyGenerationFailed(detail: "The private key could not be exported."))
         }
         try write(data, to: .privateKey)
-        return key
     }
 
     func readPrivateKey() throws -> SecKey {
