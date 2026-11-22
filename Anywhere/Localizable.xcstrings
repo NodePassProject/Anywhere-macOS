@@ -4380,6 +4380,64 @@
         }
       }
     },
+    "Certificate" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشهادة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "گواهی"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сертификат"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertifika"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chứng chỉ"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "證書"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "证书"
+          }
+        }
+      }
+    },
     "Chain" : {
       "localizations" : {
         "ar" : {
@@ -4666,6 +4724,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢查更新…"
+          }
+        }
+      }
+    },
+    "Choose a mode for each network" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر وضعًا لكل شبكة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a mode for each network"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un modo para cada red"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای هر شبکه یک حالت انتخاب کنید"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите режим для каждой сети"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ağ için bir mod seçin"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn chế độ cho từng mạng"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為每個網絡選擇模式"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为每个网络选择模式"
           }
         }
       }
@@ -6583,6 +6699,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "裝置"
+          }
+        }
+      }
+    },
+    "Devices using this Mac as their gateway can open these addresses to install the Anywhere Root Certificate." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للأجهزة التي تستخدم هذا الـ Mac كبوابة فتح هذه العناوين لتثبيت Anywhere Root Certificate."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices using this Mac as their gateway can open these addresses to install the Anywhere Root Certificate."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos que usan este Mac como puerta de enlace pueden abrir estas direcciones para instalar Anywhere Root Certificate."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌هایی که از این Mac به‌عنوان دروازه استفاده می‌کنند می‌توانند با باز کردن این نشانی‌ها Anywhere Root Certificate را نصب کنند."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства, использующие этот Mac в качестве шлюза, могут открыть эти адреса, чтобы установить корневой сертификат Anywhere."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac’i ağ geçidi olarak kullanan cihazlar, Anywhere Root Certificate’ı yüklemek için bu adresleri açabilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thiết bị dùng máy Mac này làm cổng có thể mở các địa chỉ này để cài đặt Anywhere Root Certificate."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以此 Mac 作為網關的裝置可開啟這些網址，以安裝 Anywhere Root Certificate。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将此 Mac 用作网关的设备可以打开这些地址来安装 Anywhere Root Certificate。"
           }
         }
       }
@@ -10421,6 +10595,64 @@
         }
       }
     },
+    "Install and trust the Anywhere Root Certificate on this device to use MITM." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبّت Anywhere Root Certificate على هذا الجهاز واجعله موثوقًا لاستخدام MITM."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install and trust the Anywhere Root Certificate on this device to use MITM."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instala Anywhere Root Certificate en este dispositivo y confía en él para usar MITM."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای استفاده از MITM، Anywhere Root Certificate را روی این دستگاه نصب و مورد اعتماد کنید."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установите корневой сертификат Anywhere на этом устройстве и сделайте его доверенным, чтобы использовать MITM."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM kullanmak için bu cihaza Anywhere Root Certificate’ı yükleyin ve güvenilir yapın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt và tin cậy Anywhere Root Certificate trên thiết bị này để sử dụng MITM."
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此裝置上安裝並信任 Anywhere Root Certificate 以使用 MITM。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此设备上安装并信任 Anywhere Root Certificate 以使用 MITM。"
+          }
+        }
+      }
+    },
     "Install Certificate" : {
       "localizations" : {
         "ar" : {
@@ -11933,64 +12165,6 @@
         }
       }
     },
-    "Manage the networks you trust" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أدِر الشبكات التي تثق بها"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manage the networks you trust"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestiona las redes en las que confías"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شبکه‌های مورد اعتماد خود را مدیریت کنید"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Управляйте доверенными сетями"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güvendiğiniz ağları yönetin"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quản lý các mạng bạn tin cậy"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "管理你信任的网络"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "管理你信任的網絡"
-          }
-        }
-      }
-    },
     "Manage your Anywhere data" : {
       "localizations" : {
         "ar" : {
@@ -12350,6 +12524,64 @@
     },
     "MITM" : {
       "shouldTranslate" : false
+    },
+    "MITM Profile Server" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادم ملف تعريف MITM"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM Profile Server"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor de perfiles MITM"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرور پروفایل MITM"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер профиля MITM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM Profil Sunucusu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy chủ hồ sơ MITM"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM 描述檔伺服器"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM 描述文件服务器"
+          }
+        }
+      }
     },
     "MITM Rule Sets" : {
       "localizations" : {
@@ -13868,6 +14100,64 @@
         }
       }
     },
+    "No SSIDs" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد SSID"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No SSIDs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay SSID"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSIDی وجود ندارد"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет SSID"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SSID yok"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có SSID"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有 SSID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无 SSID"
+          }
+        }
+      }
+    },
     "No trusted certificates" : {
       "localizations" : {
         "ar" : {
@@ -13922,64 +14212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有受信任的證書"
-          }
-        }
-      }
-    },
-    "No trusted SSIDs" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا توجد SSID موثوقة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No trusted SSIDs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay SSID de confianza"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSID مورد اعتمادی وجود ندارد"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нет доверенных SSID"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güvenilir SSID yok"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không có SSID tin cậy"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无受信任的 SSID"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有受信任的 SSID"
           }
         }
       }
@@ -15612,6 +15844,64 @@
     "Private Key" : {
       "comment" : "Private Key for Sudoku protocol Tsumux feature",
       "shouldTranslate" : false
+    },
+    "Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف التعريف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروفایل"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профиль"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hồ sơ"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述檔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述文件"
+          }
+        }
+      }
     },
     "Protocol" : {
       "localizations" : {
@@ -18406,6 +18696,64 @@
         }
       }
     },
+    "Scenario Mode" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع السيناريو"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario Mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de escenario"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالت سناریو"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим сценариев"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaryo Modu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ kịch bản"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場景模式"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景模式"
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "ar" : {
@@ -20977,60 +21325,60 @@
         }
       }
     },
-    "The mode Anywhere switches to on trusted networks." : {
+    "The mode Anywhere switches to when connected to each SSID." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الوضع الذي ينتقل إليه Anywhere على الشبكات الموثوقة."
+            "value" : "الوضع الذي ينتقل إليه Anywhere عند الاتصال بكل SSID."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The mode Anywhere switches to on trusted networks."
+            "value" : "The mode Anywhere switches to when connected to each SSID."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El modo al que cambia Anywhere en redes de confianza."
+            "value" : "El modo al que cambia Anywhere al conectarse a cada SSID."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حالتی که Anywhere در شبکه‌های مورد اعتماد به آن تغییر می‌کند."
+            "value" : "حالتی که Anywhere هنگام اتصال به هر SSID به آن تغییر می‌کند."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Режим, на который Anywhere переключается в доверенных сетях."
+            "value" : "Режим, на который Anywhere переключается при подключении к каждому SSID."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anywhere’in güvenilir ağlarda geçtiği mod."
+            "value" : "Anywhere’in her bir SSID’ye bağlanıldığında geçtiği mod."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chế độ mà Anywhere chuyển sang khi ở mạng tin cậy."
+            "value" : "Chế độ mà Anywhere chuyển sang khi kết nối với từng SSID."
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "處於受信任的網絡時，Anywhere 切換至的模式。"
+            "value" : "連接各個 SSID 時，Anywhere 切換至的模式。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "处于受信任的网络时，Anywhere 切换到的模式。"
+            "value" : "连接到各个 SSID 时，Anywhere 切换到的模式。"
           }
         }
       }
@@ -22194,122 +22542,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "受信任的證書"
-          }
-        }
-      }
-    },
-    "Trusted Network" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الشبكة الموثوقة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trusted Network"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Red de confianza"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شبکه مورد اعتماد"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доверенная сеть"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güvenilir Ağ"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mạng tin cậy"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "受信任的网络"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "受信任的網絡"
-          }
-        }
-      }
-    },
-    "Trusted SSIDs" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSID الموثوقة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trusted SSIDs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSID de confianza"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSIDهای مورد اعتماد"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доверенные SSID"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güvenilir SSID’ler"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SSID tin cậy"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "受信任的 SSID"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "受信任的 SSID"
           }
         }
       }
@@ -23786,64 +24018,6 @@
     "WebSocket" : {
       "shouldTranslate" : false
     },
-    "When connected to a trusted SSID, switch to the mode for trusted networks." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عند الاتصال بشبكة SSID موثوقة، يتم التبديل إلى وضع الشبكات الموثوقة."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When connected to a trusted SSID, switch to the mode for trusted networks."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando se conecta a un SSID de confianza, se cambia al modo para redes de confianza."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنگام اتصال به یک SSID مورد اعتماد، به حالت شبکه‌های مورد اعتماد تغییر می‌کند."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "При подключении к доверенному SSID включается режим для доверенных сетей."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güvenilir bir SSID’ye bağlanıldığında güvenilir ağlar için seçilen moda geçilir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khi kết nối với SSID tin cậy, chuyển sang chế độ dành cho mạng tin cậy."
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連接受信任的 SSID 時，切換至受信任網絡的模式。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "连接到受信任的 SSID 时，切换到受信任网络的模式。"
-          }
-        }
-      }
-    },
     "Which mode?" : {
       "localizations" : {
         "ar" : {
@@ -24014,6 +24188,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "哪個訂閱？"
+          }
+        }
+      }
+    },
+    "Wi-Fi" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fi"
           }
         }
       }

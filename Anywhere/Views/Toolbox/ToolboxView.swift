@@ -76,7 +76,7 @@ struct ToolboxView: View {
         switch tool {
         case .diagnosis:
             { openWindow(id: ActivityMonitorView.windowID) }
-        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .gateway, .trustedCertificates, .trustedNetwork, .about:
+        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .gateway, .trustedCertificates, .scenarioMode, .about:
             { presentedTool = tool }
         }
     }
@@ -104,8 +104,8 @@ struct ToolboxView: View {
             TrustedCertificatesView()
                 .environment(operations)
                 .environment(certificateStore)
-        case .trustedNetwork:
-            TrustedNetworkView()
+        case .scenarioMode:
+            ScenarioModeView()
         case .about:
             AboutView()
         case .diagnosis:
@@ -139,8 +139,8 @@ struct ToolboxView: View {
             if coreStatus.allowInsecure { return ToolStatus(String(localized: "Allow Insecure On"), .warning) }
             let count = certificateStore.fingerprints.count
             return count > 0 ? ToolStatus(String(localized: "\(count) certificate(s)"), .neutral) : nil
-        case .trustedNetwork:
-            let count = coreStatus.trustedSSIDCount
+        case .scenarioMode:
+            let count = coreStatus.ssidProxyModeCount
             guard count > 0 else { return nil }
             guard wifiNetworkMonitor.isAccessGranted else { return ToolStatus(String(localized: "Permission Required"), .attention) }
             return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
@@ -155,7 +155,7 @@ struct ToolboxView: View {
         var iCloudSyncEnabled = AWCore.getICloudSyncEnabled()
         var proxyMode = AWCore.getProxyMode()
         var allowInsecure = AWCore.getAllowInsecure()
-        var trustedSSIDCount = AWCore.getTrustedSSIDs().count
+        var ssidProxyModeCount = AWCore.getSSIDProxyModes().count
         var gatewayEnabled = AWCore.getGatewayModeEnabled()
     }
 

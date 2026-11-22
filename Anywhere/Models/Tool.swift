@@ -17,7 +17,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case modules
     case gateway
     case trustedCertificates
-    case trustedNetwork
+    case scenarioMode
     case diagnosis
     case about
 
@@ -34,7 +34,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .modules: String(localized: "Modules")
         case .gateway: String(localized: "Gateway")
         case .trustedCertificates: String(localized: "Trusted Certificates")
-        case .trustedNetwork: String(localized: "Trusted Network")
+        case .scenarioMode: String(localized: "Scenario Mode")
         case .diagnosis: String(localized: "Diagnosis")
         case .about: String(localized: "About")
         }
@@ -51,7 +51,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .modules: String(localized: "Extend Anywhere with versatile modules")
         case .gateway: String(localized: "Route other devices through this Mac")
         case .trustedCertificates: String(localized: "Manage the certificates you trust")
-        case .trustedNetwork: String(localized: "Manage the networks you trust")
+        case .scenarioMode: String(localized: "Choose a mode for each network")
         case .diagnosis: String(localized: "Monitor and troubleshoot your connections")
         case .about: String(localized: "Learn more about Anywhere")
         }
@@ -68,7 +68,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .modules: "shippingbox.fill"
         case .gateway: "wifi"
         case .trustedCertificates: "checkmark.seal.fill"
-        case .trustedNetwork: "network"
+        case .scenarioMode: "network"
         case .diagnosis: "stethoscope"
         case .about: "info.circle.fill"
         }
@@ -85,7 +85,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .modules: .orange
         case .gateway: .blue
         case .trustedCertificates: .green
-        case .trustedNetwork: .blue
+        case .scenarioMode: .blue
         case .diagnosis: .blue
         case .about: .gray
         }
@@ -117,7 +117,7 @@ enum ToolSection: CaseIterable, Identifiable {
         switch self {
         case .app: [.data, .personalization]
         case .vpn: [.tunnel, .purify, .routing, .mitm, .modules, .gateway]
-        case .security: [.trustedCertificates, .trustedNetwork]
+        case .security: [.trustedCertificates, .scenarioMode]
         case .more: [.diagnosis, .about]
         }
     }

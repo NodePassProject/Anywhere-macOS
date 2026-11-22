@@ -1,5 +1,5 @@
 //
-//  TrustedNetworkView.swift
+//  ScenarioModeView.swift
 //  Anywhere
 //
 //  Created by NodePassProject on 11/13/26.
@@ -9,38 +9,37 @@ import SwiftUI
 import AnywhereCore
 import AnywhereData
 
-private struct TrustedSSIDDraft: Identifiable, Equatable {
+private struct SSIDProxyModeDraft: Identifiable, Equatable {
     let id = UUID()
-    var value: String
+    var ssid: String
+    var proxyMode: ProxyMode
 }
 
-struct TrustedNetworkView: View {
+struct ScenarioModeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
 
-    @State private var proxyModeDraft = AWCore.getTrustedNetworkProxyMode()
-    @State private var ssidDrafts: [TrustedSSIDDraft] = []
+    @State private var ssidDrafts: [SSIDProxyModeDraft] = []
 
     var body: some View {
         Form {
             Section {
-                Picker("Mode", selection: $proxyModeDraft) {
-                    ForEach([ProxyMode.direct, ProxyMode.strictDirect], id: \.self) { mode in
-                        Text(mode.title).tag(mode)
+                DraftTable($ssidDrafts, value: \.ssid, prompt: "SSID", emptyText: "No SSIDs") {
+                    SSIDProxyModeDraft(ssid: "", proxyMode: .direct)
+                } accessory: { $draft in
+                    Picker("Mode", selection: $draft.proxyMode) {
+                        ForEach(ProxyMode.allCases, id: \.self) { mode in
+                            Text(mode.title).tag(mode)
+                        }
                     }
-                }
-            } footer: {
-                Text("The mode Anywhere switches to on trusted networks.")
-            }
-            Section {
-                DraftTable($ssidDrafts, value: \.value, prompt: "SSID", emptyText: "No trusted SSIDs") {
-                    TrustedSSIDDraft(value: "")
+                    .labelsHidden()
+                    .fixedSize()
                 }
             } header: {
-                Text("Trusted SSIDs")
+                Text("Wi-Fi")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("When connected to a trusted SSID, switch to the mode for trusted networks.")
+                    Text("The mode Anywhere switches to when connected to each SSID.")
                     if wifiNetworkMonitor.isAccessDenied {
                         Text("Anywhere cannot read the Wi-Fi name. Please allow Anywhere to access Location Services in System Settings.")
                             .foregroundStyle(.red)
@@ -71,26 +70,18 @@ struct TrustedNetworkView: View {
     }
 
     private func loadInitial() {
-        ssidDrafts = AWCore.getTrustedSSIDs().map { TrustedSSIDDraft(value: $0) }
+        ssidDrafts = AWCore.getSSIDProxyModes().map { SSIDProxyModeDraft(ssid: $0.ssid, proxyMode: $0.proxyMode) }
     }
 
     private func save() {
         var seen = Set<String>()
-        let ssids = ssidDrafts.compactMap { draft -> String? in
-            let trimmed = draft.value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let ssidProxyModes = ssidDrafts.compactMap { draft -> SSIDProxyMode? in
+            let trimmed = draft.ssid.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { return nil }
-            return trimmed
+            return SSIDProxyMode(ssid: trimmed, proxyMode: draft.proxyMode)
         }
-        var settingsChanged = false
-        if proxyModeDraft != AWCore.getTrustedNetworkProxyMode() {
-            AWCore.setTrustedNetworkProxyMode(proxyModeDraft)
-            settingsChanged = true
-        }
-        if ssids != AWCore.getTrustedSSIDs() {
-            AWCore.setTrustedSSIDs(ssids)
-            settingsChanged = true
-        }
-        if settingsChanged {
+        if ssidProxyModes != AWCore.getSSIDProxyModes() {
+            AWCore.setSSIDProxyModes(ssidProxyModes)
             AWNotificationCenter.post(.tunnelSettings)
         }
     }

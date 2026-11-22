@@ -11,38 +11,43 @@ import AnywhereData
 
 private enum GatewayPane: Hashable {
     case general
-    case device(TunnelRemoteDevice.ID)
+    case device(String)
 }
 
 struct GatewayView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(TunnelController.self) private var tunnel
+    @Environment(MITMCertificateController.self) private var certificateController
 
     @State private var selectedPane = GatewayPane.general
 
     @State private var isEnabled = AWCore.getGatewayModeEnabled()
+    @State private var isMITMProfileServerEnabled = AWCore.getGatewayMITMProfileServerEnabled()
     @State private var localAddresses: [String] = []
     @State private var showingScopeConflict = false
     @State private var devices: [TunnelRemoteDevice] = []
+    @State private var deviceSettingsDrafts: [String: GatewayDeviceSettings] = [:]
+    @State private var configuredAddresses: [String] = []
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
             List(selection: $selectedPane) {
                 TextWithColorfulIcon(title: "Gateway", systemName: Tool.gateway.symbol, foregroundStyle: Color.blue.gradient, backgroundStyle: Color.white.gradient)
                     .tag(GatewayPane.general)
-                if !devices.isEmpty {
+                if !deviceAddresses.isEmpty {
                     Section("Devices") {
-                        ForEach(devices) { device in
+                        ForEach(deviceAddresses, id: \.self) { address in
                             HStack(spacing: 10) {
                                 Image(systemName: "laptopcomputer.and.iphone")
                                     .font(.system(size: 11, weight: .semibold))
                                     .foregroundStyle(.white)
                                     .frame(width: 26, height: 26)
                                     .background(Color.gray.gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                                Text(verbatim: device.address)
+                                Text(verbatim: address)
                                     .lineLimit(1)
+                                    .foregroundStyle(device(at: address) == nil ? .secondary : .primary)
                             }
-                            .tag(GatewayPane.device(device.id))
+                            .tag(GatewayPane.device(address))
                         }
                     }
                 }
@@ -51,8 +56,8 @@ struct GatewayView: View {
             .toolbar(removing: .sidebarToggle)
         } detail: {
             Form {
-                if let device = selectedDevice {
-                    deviceSections(device)
+                if let address = selectedAddress {
+                    deviceSections(address)
                 } else {
                     generalSections
                 }
@@ -109,20 +114,56 @@ struct GatewayView: View {
                     .textSelection(.enabled)
             }
         }
+        Section {
+            Toggle("MITM Profile Server", isOn: $isMITMProfileServerEnabled)
+                .disabled(!isEnabled)
+            if isMITMProfileServerEnabled {
+                LabeledContent("Profile") {
+                    Text(verbatim: "http://\(TunnelAddress.gatewayDNS)")
+                        .textSelection(.enabled)
+                }
+                LabeledContent("Certificate") {
+                    Text(verbatim: "http://\(TunnelAddress.gatewayDNS)/certificate")
+                        .textSelection(.enabled)
+                }
+            }
+        } footer: {
+            Text("Devices using this Mac as their gateway can open these addresses to install the Anywhere Root Certificate.")
+        }
     }
 
     @ViewBuilder
-    private func deviceSections(_ device: TunnelRemoteDevice) -> some View {
+    private func deviceSections(_ address: String) -> some View {
+        let device = device(at: address)
+        let settings = settingsBinding(for: address)
         Section {
             LabeledContent("IP Address") {
-                Text(verbatim: device.address)
+                Text(verbatim: address)
                     .textSelection(.enabled)
             }
             LabeledContent("MAC Address") {
-                Text(verbatim: device.hardwareAddress ?? "—")
+                Text(verbatim: device?.hardwareAddress ?? "—")
                     .textSelection(.enabled)
             }
         }
+        Section {
+            Picker("Mode", selection: settings.proxyMode) {
+                Text("Default").tag(ProxyMode?.none)
+                ForEach(ProxyMode.allCases, id: \.self) { mode in
+                    Text(mode.title).tag(ProxyMode?.some(mode))
+                }
+            }
+            Toggle("MITM", isOn: settings.mitmEnabled)
+        } footer: {
+            Text("Install and trust the Anywhere Root Certificate on this device to use MITM.")
+        }
+        if let device {
+            statisticsSections(device)
+        }
+    }
+
+    @ViewBuilder
+    private func statisticsSections(_ device: TunnelRemoteDevice) -> some View {
         Section {
             LabeledContent("Connections") {
                 Text(verbatim: String(device.connectionCount))
@@ -152,9 +193,26 @@ struct GatewayView: View {
 
     private static let timeFormat = Date.FormatStyle.dateTime.hour().minute().second()
 
-    private var selectedDevice: TunnelRemoteDevice? {
-        guard case .device(let id) = selectedPane else { return nil }
-        return devices.first { $0.id == id }
+    private var deviceAddresses: [String] {
+        Set(devices.map(\.address)).union(configuredAddresses)
+            .sorted { $0.compare($1, options: .numeric) == .orderedAscending }
+    }
+
+    private var selectedAddress: String? {
+        guard case .device(let address) = selectedPane, deviceAddresses.contains(address) else { return nil }
+        return address
+    }
+
+    private func device(at address: String) -> TunnelRemoteDevice? {
+        devices.first { $0.address == address }
+    }
+
+    private func settingsBinding(for address: String) -> Binding<GatewayDeviceSettings> {
+        Binding {
+            deviceSettingsDrafts[address] ?? GatewayDeviceSettings(address: address)
+        } set: { settings in
+            deviceSettingsDrafts[address] = settings
+        }
     }
 
     private func refreshDevices() async {
@@ -166,7 +224,7 @@ struct GatewayView: View {
         }
         guard !Task.isCancelled else { return }
         devices = latest
-        if case .device = selectedPane, selectedDevice == nil {
+        if case .device = selectedPane, selectedAddress == nil {
             selectedPane = .general
         }
     }
@@ -185,6 +243,9 @@ struct GatewayView: View {
 
     private func loadInitial() {
         localAddresses = Self.localNetworkAddresses()
+        let deviceSettings = AWCore.getGatewayDeviceSettings()
+        deviceSettingsDrafts = Dictionary(deviceSettings.map { ($0.address, $0) }, uniquingKeysWith: { first, _ in first })
+        configuredAddresses = deviceSettings.map(\.address)
     }
 
     private static func localNetworkAddresses() -> [String] {
@@ -206,8 +267,27 @@ struct GatewayView: View {
     }
 
     private func save() {
-        guard isEnabled != AWCore.getGatewayModeEnabled() else { return }
-        AWCore.setGatewayModeEnabled(isEnabled)
-        AWNotificationCenter.post(.tunnelSettings)
+        let deviceSettings = deviceSettingsDrafts.values
+            .filter { !$0.isDefault }
+            .sorted { $0.address.compare($1.address, options: .numeric) == .orderedAscending }
+        var settingsChanged = false
+        if isEnabled != AWCore.getGatewayModeEnabled() {
+            AWCore.setGatewayModeEnabled(isEnabled)
+            settingsChanged = true
+        }
+        if isMITMProfileServerEnabled != AWCore.getGatewayMITMProfileServerEnabled() {
+            if isMITMProfileServerEnabled {
+                try? certificateController.ensureCA()
+            }
+            AWCore.setGatewayMITMProfileServerEnabled(isMITMProfileServerEnabled)
+            settingsChanged = true
+        }
+        if deviceSettings != AWCore.getGatewayDeviceSettings() {
+            AWCore.setGatewayDeviceSettings(deviceSettings)
+            settingsChanged = true
+        }
+        if settingsChanged {
+            AWNotificationCenter.post(.tunnelSettings)
+        }
     }
 }
