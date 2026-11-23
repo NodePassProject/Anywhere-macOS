@@ -186,7 +186,7 @@ struct GatewayUtilityView: View {
     @ViewBuilder
     private var devicesPane: some View {
         let addresses = deviceAddresses
-        if true {
+        if addresses.isEmpty {
             ContentUnavailableView("No Devices", systemImage: "laptopcomputer.and.iphone")
         } else {
             ScrollView {
@@ -209,6 +209,11 @@ struct GatewayUtilityView: View {
                                 device: device(at: address),
                                 settings: settingsBinding(for: address)
                             )
+                            .contextMenu {
+                                Button("Delete", role: .destructive) {
+                                    deleteDevice(at: address)
+                                }
+                            }
                         }
                     }
                 }
@@ -236,6 +241,19 @@ struct GatewayUtilityView: View {
         }
         guard !Task.isCancelled, latest != devices else { return }
         devices = latest
+    }
+
+    private func deleteDevice(at address: String) {
+        deviceSettings[address] = nil
+        configuredAddresses.remove(address)
+        devices.removeAll { $0.address == address }
+        storeDeviceSettings()
+        guard tunnel.isTunnelActive else { return }
+        Task {
+            guard let response = await tunnel.send(.removeRemoteDevice(address)),
+                  let payload = try? JSONDecoder().decode(RemoteDevicesResponse.self, from: response) else { return }
+            devices = payload.devices
+        }
     }
 
     // MARK: - Settings

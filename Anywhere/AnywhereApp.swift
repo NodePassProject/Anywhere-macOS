@@ -83,6 +83,7 @@ struct AnywhereApp: App {
             ContentView()
                 .modifier(AppShortcutParametersSync())
                 .modifier(appEnvironment)
+                .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .windowStyle(.hiddenTitleBar)
         .windowBackgroundDragBehavior(.enabled)
@@ -100,6 +101,7 @@ struct AnywhereApp: App {
         Window("Proxies", id: ProxiesView.windowID) {
             ProxiesView()
                 .modifier(appEnvironment)
+                .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .defaultSize(width: 860, height: 560)
         .handlesExternalEvents(matching: [])
@@ -107,6 +109,7 @@ struct AnywhereApp: App {
         Window("Activity Monitor", id: ActivityMonitorView.windowID) {
             ActivityMonitorView()
                 .modifier(appEnvironment)
+                .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .defaultSize(Self.defaultWindowSize)
         .handlesExternalEvents(matching: [])
@@ -114,6 +117,7 @@ struct AnywhereApp: App {
         Window("Gateway Utility", id: GatewayUtilityView.windowID) {
             GatewayUtilityView()
                 .modifier(appEnvironment)
+                .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .windowBackgroundDragBehavior(.enabled)
         .defaultSize(width: 840, height: 580)
