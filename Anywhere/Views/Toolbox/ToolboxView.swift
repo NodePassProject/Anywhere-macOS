@@ -151,7 +151,9 @@ struct ToolboxView: View {
             return count > 0 ? ToolStatus(String(localized: "\(count) certificate(s)"), .neutral) : nil
         case .scenarioMode:
             let count = coreStatus.ssidProxyModeCount
-            guard count > 0 else { return nil }
+            guard count > 0 else {
+                return coreStatus.gatewayDetectionEnabled ? ToolStatus(String(localized: "On"), .on) : nil
+            }
             guard wifiNetworkMonitor.isAccessGranted else { return ToolStatus(String(localized: "Permission Required"), .attention) }
             return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
         case .about:
@@ -166,6 +168,7 @@ struct ToolboxView: View {
         var proxyMode = AWCore.getProxyMode()
         var allowInsecure = AWCore.getAllowInsecure()
         var ssidProxyModeCount = AWCore.getSSIDProxyModes().count
+        var gatewayDetectionEnabled = AWCore.getGatewayDetectionEnabled()
         var gatewayEnabled = AWCore.getGatewayModeEnabled()
     }
 

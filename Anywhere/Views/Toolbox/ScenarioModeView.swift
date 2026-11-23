@@ -20,6 +20,7 @@ struct ScenarioModeView: View {
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
 
     @State private var ssidDrafts: [SSIDProxyModeDraft] = []
+    @State private var gatewayDetectionEnabled = false
 
     var body: some View {
         Form {
@@ -46,6 +47,14 @@ struct ScenarioModeView: View {
                     }
                 }
             }
+
+            Section {
+                Toggle("Anywhere Gateway Detection", isOn: $gatewayDetectionEnabled)
+            } header: {
+                Text("Gateway")
+            } footer: {
+                Text("Switches to \(ProxyMode.strictDirect.title) when this device is connected to Anywhere Gateway.")
+            }
         }
         .formStyle(.grouped)
         .toolbar {
@@ -71,6 +80,7 @@ struct ScenarioModeView: View {
 
     private func loadInitial() {
         ssidDrafts = AWCore.getSSIDProxyModes().map { SSIDProxyModeDraft(ssid: $0.ssid, proxyMode: $0.proxyMode) }
+        gatewayDetectionEnabled = AWCore.getGatewayDetectionEnabled()
     }
 
     private func save() {
@@ -80,8 +90,16 @@ struct ScenarioModeView: View {
             guard !trimmed.isEmpty, seen.insert(trimmed).inserted else { return nil }
             return SSIDProxyMode(ssid: trimmed, proxyMode: draft.proxyMode)
         }
+        var changed = false
         if ssidProxyModes != AWCore.getSSIDProxyModes() {
             AWCore.setSSIDProxyModes(ssidProxyModes)
+            changed = true
+        }
+        if gatewayDetectionEnabled != AWCore.getGatewayDetectionEnabled() {
+            AWCore.setGatewayDetectionEnabled(gatewayDetectionEnabled)
+            changed = true
+        }
+        if changed {
             AWNotificationCenter.post(.tunnelSettings)
         }
     }
