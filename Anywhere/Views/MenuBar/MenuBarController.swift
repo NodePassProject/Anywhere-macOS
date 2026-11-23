@@ -23,7 +23,6 @@ final class MenuBarController: NSObject {
     private let statusMenuItem = NSMenuItem()
     private let toggleMenuItem = NSMenuItem()
     private let proxyMenuItem = NSMenuItem()
-    private var latencyMenuItems: [NSMenuItem] = []
 
     init(container: AppContainer, operations: Operations, activator: SystemExtensionActivator) {
         self.container = container
@@ -55,7 +54,6 @@ final class MenuBarController: NSObject {
 
         observeState()
         observeProxies()
-        observeLatencies()
     }
 
     private func makeMenu() -> NSMenu {
@@ -159,7 +157,6 @@ final class MenuBarController: NSObject {
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in self?.observeProxies() }
         }
-        updateLatencies()
     }
 
     private func updateProxies() {
@@ -171,7 +168,6 @@ final class MenuBarController: NSObject {
         proxyMenuItem.title = container.selection.selectedConfiguration?.name ?? String(localized: "No Proxy Selected")
         guard let menu = proxyMenuItem.submenu else { return }
         menu.removeAllItems()
-        latencyMenuItems = []
 
         guard !configurations.isEmpty || !chains.isEmpty else {
             let emptyItem = NSMenuItem(title: String(localized: "No Proxies"), action: nil, keyEquivalent: "")
@@ -230,8 +226,9 @@ final class MenuBarController: NSObject {
         item.target = self
         item.representedObject = configuration
         item.state = selection.selectedChainId == nil && selection.selectedConfiguration?.id == configuration.id ? .on : .off
-        item.view = MenuRowView(title: configuration.name)
-        latencyMenuItems.append(item)
+        item.view = MenuRowView(title: configuration.name) { [latency = container.latency, id = configuration.id] in
+            Self.accessory(for: latency.latencyResults[id])
+        }
         return item
     }
 
@@ -241,8 +238,9 @@ final class MenuBarController: NSObject {
         item.representedObject = chain
         item.state = container.selection.selectedChainId == chain.id ? .on : .off
         item.isEnabled = chain.resolveComposite(from: container.configurationStore.configurations) != nil
-        item.view = MenuRowView(title: chain.name)
-        latencyMenuItems.append(item)
+        item.view = MenuRowView(title: chain.name) { [latency = container.latency, id = chain.id] in
+            Self.accessory(for: latency.chainLatencyResults[id])
+        }
         return item
     }
 
@@ -256,29 +254,13 @@ final class MenuBarController: NSObject {
 
     // MARK: - Latency
 
-    private func observeLatencies() {
-        withObservationTracking {
-            updateLatencies()
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.observeLatencies() }
-        }
-    }
-
-    private func updateLatencies() {
-        let latency = container.latency
-        for item in latencyMenuItems {
-            let result: LatencyResult? = switch item.representedObject {
-            case let configuration as ProxyConfiguration: latency.latencyResults[configuration.id]
-            case let chain as ProxyChain: latency.chainLatencyResults[chain.id]
-            default: nil
-            }
-            (item.view as? MenuRowView)?.accessory = switch result {
-            case .testing: .progress
-            case .success(let milliseconds): .badge(Formatting.formatMilliseconds(milliseconds), NSColor(LatencyLabel.color(milliseconds)))
-            case .failed: .badge(String(localized: "timeout"), .systemGray)
-            case .insecure: .badge(String(localized: "insecure"), .systemGray)
-            case nil: .none
-            }
+    private static func accessory(for result: LatencyResult?) -> MenuRowView.Accessory {
+        switch result {
+        case .testing: .progress
+        case .success(let milliseconds): .badge(Formatting.formatMilliseconds(milliseconds), NSColor(LatencyLabel.color(milliseconds)))
+        case .failed: .badge(String(localized: "timeout"), .systemGray)
+        case .insecure: .badge(String(localized: "insecure"), .systemGray)
+        case nil: .none
         }
     }
 

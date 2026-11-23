@@ -14,14 +14,9 @@ final class MenuRowView: NSView {
         case progress
     }
 
-    var accessory: Accessory = .none {
-        didSet {
-            guard accessory != oldValue else { return }
-            updateAccessory()
-        }
-    }
-
     private let dismissesMenu: Bool
+    private let accessoryProvider: (() -> Accessory)?
+    private var accessory: Accessory = .none
     private let highlightView = NSVisualEffectView()
     private let checkmarkView = NSImageView()
     private let titleField = NSTextField(labelWithString: "")
@@ -43,8 +38,9 @@ final class MenuRowView: NSView {
         static let disabledBadgeOpacity: CGFloat = 0.5
     }
 
-    init(title: String, dismissesMenu: Bool = true) {
+    init(title: String, dismissesMenu: Bool = true, accessory accessoryProvider: (() -> Accessory)? = nil) {
         self.dismissesMenu = dismissesMenu
+        self.accessoryProvider = accessoryProvider
         super.init(frame: .zero)
         autoresizingMask = .width
 
@@ -87,6 +83,12 @@ final class MenuRowView: NSView {
 
     override func layout() {
         super.layout()
+        let accessory = accessoryProvider?() ?? .none
+        if accessory != self.accessory {
+            self.accessory = accessory
+            updateAccessory()
+        }
+
         let hasStateColumn = enclosingMenuItem?.menu?.items.contains { $0.state != .off } ?? false
         let titleLeading = Metrics.titleLeading + (hasStateColumn ? Metrics.stateColumnWidth : 0)
         let trailingEdge = bounds.width - Metrics.trailing
@@ -171,7 +173,6 @@ final class MenuRowView: NSView {
             showProgressIndicator()
             setAccessibilityValue(nil)
         }
-        needsLayout = true
     }
 
     private func showProgressIndicator() {
