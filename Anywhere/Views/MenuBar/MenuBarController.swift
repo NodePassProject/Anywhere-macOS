@@ -78,6 +78,13 @@ final class MenuBarController: NSObject {
             keyEquivalent: ""
         )
         openItem.target = self
+        
+        let gatewayUtilityItem = NSMenuItem(
+            title: String(localized: "Gateway Utility"),
+            action: #selector(openGatewayUtility),
+            keyEquivalent: ""
+        )
+        gatewayUtilityItem.target = self
 
         let activityMonitorItem = NSMenuItem(
             title: String(localized: "Activity Monitor"),
@@ -100,6 +107,7 @@ final class MenuBarController: NSObject {
             proxyMenuItem,
             .separator(),
             openItem,
+            gatewayUtilityItem,
             activityMonitorItem,
             .separator(),
             quitItem,
@@ -303,6 +311,11 @@ final class MenuBarController: NSObject {
 
     @objc private func openActivityMonitor() {
         EnvironmentValues().openWindow(id: ActivityMonitorView.windowID)
+        NSApplication.shared.activate()
+    }
+
+    @objc private func openGatewayUtility() {
+        EnvironmentValues().openWindow(id: GatewayUtilityView.windowID)
         NSApplication.shared.activate()
     }
 }

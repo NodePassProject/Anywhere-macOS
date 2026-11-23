@@ -1,5 +1,5 @@
 //
-//  GatewayView.swift
+//  GatewayUtilityView.swift
 //  Anywhere
 //
 //  Created by NodePassProject on 11/19/26.
@@ -31,8 +31,8 @@ private enum GatewayStatus {
     }
 }
 
-struct GatewayView: View {
-    static let windowID = "gateway"
+struct GatewayUtilityView: View {
+    static let windowID = "gateway-utility"
 
     @Environment(TunnelController.self) private var tunnel
     @Environment(MITMCertificateController.self) private var certificateController
@@ -65,6 +65,7 @@ struct GatewayView: View {
                 .padding(.top, 4)
                 .padding([.horizontal, .bottom], Self.inset)
             }
+            .scrollClipDisabled()
             .frame(width: Self.controlsWidth)
 
             devicesPane
@@ -185,13 +186,8 @@ struct GatewayView: View {
     @ViewBuilder
     private var devicesPane: some View {
         let addresses = deviceAddresses
-        if addresses.isEmpty {
-            ContentUnavailableView(
-                "No Devices",
-                systemImage: "laptopcomputer.and.iphone",
-                description: Text("Set the router and DNS on another device to the addresses shown here.")
-            )
-            .padding(.trailing, Self.inset)
+        if true {
+            ContentUnavailableView("No Devices", systemImage: "laptopcomputer.and.iphone")
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: Self.spacing) {

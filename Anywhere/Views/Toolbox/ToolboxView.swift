@@ -80,7 +80,7 @@ struct ToolboxView: View {
     private static func windowID(for tool: Tool) -> String? {
         switch tool {
         case .diagnosis: ActivityMonitorView.windowID
-        case .gateway: GatewayView.windowID
+        case .gateway: GatewayUtilityView.windowID
         case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
         }
     }

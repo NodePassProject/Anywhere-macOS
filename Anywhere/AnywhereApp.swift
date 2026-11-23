@@ -101,8 +101,8 @@ struct AnywhereApp: App {
         .defaultSize(Self.defaultWindowSize)
         .handlesExternalEvents(matching: [])
 
-        Window("Gateway", id: GatewayView.windowID) {
-            GatewayView()
+        Window("Gateway Utility", id: GatewayUtilityView.windowID) {
+            GatewayUtilityView()
                 .modifier(appEnvironment)
         }
         .windowBackgroundDragBehavior(.enabled)
