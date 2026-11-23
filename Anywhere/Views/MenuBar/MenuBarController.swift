@@ -15,19 +15,34 @@ import AnywhereData
 final class MenuBarController: NSObject {
     private let container: AppContainer
     private let operations: Operations
+    private let settings: AppSettings
     private let activator: SystemExtensionActivator
+    private let performer: ShortcutActionPerformer
+    private let shortcutCenter: GlobalShortcutCenter
 
     private var statusItem: NSStatusItem?
     private var launchObserver: (any NSObjectProtocol)?
 
     private let statusMenuItem = NSMenuItem()
     private let toggleMenuItem = NSMenuItem()
+    private let modeMenuItem = NSMenuItem()
     private let proxyMenuItem = NSMenuItem()
+    private var shortcutMenuItems: [ShortcutAction: NSMenuItem] = [:]
 
-    init(container: AppContainer, operations: Operations, activator: SystemExtensionActivator) {
+    init(
+        container: AppContainer,
+        operations: Operations,
+        settings: AppSettings,
+        activator: SystemExtensionActivator,
+        performer: ShortcutActionPerformer,
+        shortcutCenter: GlobalShortcutCenter
+    ) {
         self.container = container
         self.operations = operations
+        self.settings = settings
         self.activator = activator
+        self.performer = performer
+        self.shortcutCenter = shortcutCenter
         super.init()
 
         launchObserver = NotificationCenter.default.addObserver(
@@ -53,20 +68,35 @@ final class MenuBarController: NSObject {
         self.statusItem = statusItem
 
         observeState()
+        observeMode()
         observeProxies()
+        observeShortcuts()
     }
 
     private func makeMenu() -> NSMenu {
         statusMenuItem.isEnabled = false
 
+        toggleMenuItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
         toggleMenuItem.target = self
-        toggleMenuItem.action = #selector(toggleConnection)
+        toggleMenuItem.action = #selector(toggleVPN)
+
+        let modeMenu = Self.makeEmptyMenu()
+        modeMenu.items = ProxyMode.allCases.map { mode in
+            let item = NSMenuItem(title: mode.title, action: #selector(selectMode), keyEquivalent: "")
+            item.target = self
+            item.representedObject = mode
+            shortcutMenuItems[.setMode(mode)] = item
+            return item
+        }
+        modeMenuItem.submenu = modeMenu
 
         proxyMenuItem.image = NSImage(named: "anywhere.fill")
         proxyMenuItem.submenu = Self.makeEmptyMenu()
 
         if #available(macOS 27.0, *) {
             statusMenuItem.preferredImageVisibility = .visible
+            toggleMenuItem.preferredImageVisibility = .visible
+            modeMenuItem.preferredImageVisibility = .visible
             proxyMenuItem.preferredImageVisibility = .visible
         }
 
@@ -91,6 +121,10 @@ final class MenuBarController: NSObject {
         )
         activityMonitorItem.target = self
 
+        shortcutMenuItems[.toggleVPN] = toggleMenuItem
+        shortcutMenuItems[.openGatewayUtility] = gatewayUtilityItem
+        shortcutMenuItems[.openActivityMonitor] = activityMonitorItem
+
         let quitItem = NSMenuItem(
             title: String(localized: "Quit Anywhere"),
             action: #selector(NSApplication.terminate(_:)),
@@ -102,6 +136,7 @@ final class MenuBarController: NSObject {
             statusMenuItem,
             toggleMenuItem,
             .separator(),
+            modeMenuItem,
             proxyMenuItem,
             .separator(),
             openItem,
@@ -144,9 +179,26 @@ final class MenuBarController: NSObject {
         case .disconnected, .invalid: String(localized: "Connect")
         @unknown default: String(localized: "Connect")
         }
-        toggleMenuItem.isEnabled = tunnel.isManagerReady
-            && container.configurationStore.hasConfigurations
-            && !status.isTransitioning
+        toggleMenuItem.isEnabled = performer.canToggleVPN
+    }
+
+    // MARK: - Mode
+
+    private func observeMode() {
+        withObservationTracking {
+            updateMode()
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in self?.observeMode() }
+        }
+    }
+
+    private func updateMode() {
+        let mode = settings.proxyMode
+        modeMenuItem.title = mode.title
+        modeMenuItem.image = NSImage(systemSymbolName: mode.symbol, accessibilityDescription: nil)
+        for item in modeMenuItem.submenu?.items ?? [] {
+            item.state = item.representedObject as? ProxyMode == mode ? .on : .off
+        }
     }
 
     // MARK: - Proxies
@@ -264,11 +316,34 @@ final class MenuBarController: NSObject {
         }
     }
 
+    // MARK: - Shortcuts
+
+    private func observeShortcuts() {
+        withObservationTracking {
+            updateShortcuts()
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in self?.observeShortcuts() }
+        }
+    }
+
+    private func updateShortcuts() {
+        let shortcuts = shortcutCenter.shortcuts
+        for (action, item) in shortcutMenuItems {
+            let shortcut = shortcuts[action]
+            item.keyEquivalent = shortcut?.key ?? ""
+            item.keyEquivalentModifierMask = shortcut?.modifierFlags ?? []
+        }
+    }
+
     // MARK: - Actions
 
-    @objc private func toggleConnection() {
-        container.tunnel.startError = nil
-        operations.tunnel.toggle()
+    @objc private func toggleVPN() {
+        performer.perform(.toggleVPN)
+    }
+
+    @objc private func selectMode(_ sender: NSMenuItem) {
+        guard let mode = sender.representedObject as? ProxyMode else { return }
+        performer.perform(.setMode(mode))
     }
 
     @objc private func selectConfiguration(_ sender: NSMenuItem) {
@@ -292,12 +367,10 @@ final class MenuBarController: NSObject {
     }
 
     @objc private func openActivityMonitor() {
-        EnvironmentValues().openWindow(id: ActivityMonitorView.windowID)
-        NSApplication.shared.activate()
+        performer.perform(.openActivityMonitor)
     }
 
     @objc private func openGatewayUtility() {
-        EnvironmentValues().openWindow(id: GatewayUtilityView.windowID)
-        NSApplication.shared.activate()
+        performer.perform(.openGatewayUtility)
     }
 }

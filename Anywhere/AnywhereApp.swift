@@ -14,17 +14,18 @@ import AnywhereData
 struct AnywhereApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
-    @State private var settings: AppSettings
-    @State private var deepLinkManager = DeepLinkManager()
-    @State private var mitmCertificateController: MITMCertificateController
-    @State private var systemExtensionActivator: SystemExtensionActivator
     @State private var container: AppContainer
+    @State private var controlCenterService: ControlCenterService
+    @State private var deepLinkManager = DeepLinkManager()
+    @State private var menuBarController: MenuBarController
+    @State private var mitmCertificateController: MITMCertificateController
     @State private var operations: Operations
     @State private var publisher: AWCorePublisher
-    @State private var controlCenterService: ControlCenterService
-    @State private var wifiNetworkMonitor: WiFiNetworkMonitor
+    @State private var settings: AppSettings
+    @State private var shortcutCenter: GlobalShortcutCenter
     @State private var softwareUpdater: SoftwareUpdater
-    @State private var menuBarController: MenuBarController
+    @State private var systemExtensionActivator: SystemExtensionActivator
+    @State private var wifiNetworkMonitor: WiFiNetworkMonitor
 
     init() {
         var environment = AWCore.Environment.appGroup
@@ -39,6 +40,8 @@ struct AnywhereApp: App {
         container.start()
         let operations = Operations(container: container)
         let settings = AppSettings()
+        let performer = ShortcutActionPerformer(container: container, operations: operations, settings: settings)
+        let shortcutCenter = GlobalShortcutCenter(performer: performer)
 
         AppDependencyManager.shared.add(dependency: container)
         AppDependencyManager.shared.add(dependency: operations)
@@ -52,20 +55,27 @@ struct AnywhereApp: App {
             }
         }
 
-        _settings = State(initialValue: settings)
-        _mitmCertificateController = State(initialValue: MITMCertificateController())
-        _systemExtensionActivator = State(initialValue: provider.systemExtensionActivator)
         _container = State(initialValue: container)
-        _operations = State(initialValue: operations)
-        _publisher = State(initialValue: publisher)
         _controlCenterService = State(initialValue: ControlCenterService(container: container, operations: operations))
-        _wifiNetworkMonitor = State(initialValue: wifiNetworkMonitor)
+        _operations = State(initialValue: operations)
+        _menuBarController = State(
+            initialValue:
+                MenuBarController(
+                    container: container,
+                    operations: operations,
+                    settings: settings,
+                    activator: provider.systemExtensionActivator,
+                    performer: performer,
+                    shortcutCenter: shortcutCenter
+                )
+        )
+        _mitmCertificateController = State(initialValue: MITMCertificateController())
+        _publisher = State(initialValue: publisher)
+        _settings = State(initialValue: settings)
+        _shortcutCenter = State(initialValue: shortcutCenter)
         _softwareUpdater = State(initialValue: SoftwareUpdater())
-        _menuBarController = State(initialValue: MenuBarController(
-            container: container,
-            operations: operations,
-            activator: provider.systemExtensionActivator
-        ))
+        _systemExtensionActivator = State(initialValue: provider.systemExtensionActivator)
+        _wifiNetworkMonitor = State(initialValue: WiFiNetworkMonitor())
     }
 
     var body: some Scene {
@@ -114,14 +124,15 @@ struct AnywhereApp: App {
 
     private var appEnvironment: AppEnvironmentModifier {
         AppEnvironmentModifier(
-            settings: settings,
+            container: container,
             deepLinkManager: deepLinkManager,
             mitmCertificateController: mitmCertificateController,
-            activator: systemExtensionActivator,
-            container: container,
             operations: operations,
-            wifiNetworkMonitor: wifiNetworkMonitor,
-            softwareUpdater: softwareUpdater
+            settings: settings,
+            shortcutCenter: shortcutCenter,
+            softwareUpdater: softwareUpdater,
+            systemExtensionActivator: systemExtensionActivator,
+            wifiNetworkMonitor: wifiNetworkMonitor
         )
     }
 }
@@ -137,24 +148,18 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 private struct AppEnvironmentModifier: ViewModifier {
-    let settings: AppSettings
+    let container: AppContainer
     let deepLinkManager: DeepLinkManager
     let mitmCertificateController: MITMCertificateController
-    let activator: SystemExtensionActivator
-    let container: AppContainer
     let operations: Operations
-    let wifiNetworkMonitor: WiFiNetworkMonitor
+    let settings: AppSettings
+    let shortcutCenter: GlobalShortcutCenter
     let softwareUpdater: SoftwareUpdater
+    let systemExtensionActivator: SystemExtensionActivator
+    let wifiNetworkMonitor: WiFiNetworkMonitor
 
     func body(content: Content) -> some View {
         content
-            .environment(settings)
-            .environment(softwareUpdater)
-            .environment(deepLinkManager)
-            .environment(mitmCertificateController)
-            .environment(activator)
-            .environment(wifiNetworkMonitor)
-            .environment(operations)
             .environment(container.appState)
             .environment(container.tunnel)
             .environment(container.selection)
@@ -168,5 +173,13 @@ private struct AppEnvironmentModifier: ViewModifier {
             .environment(container.mitmRuleSetStore)
             .environment(container.moduleStore)
             .environment(container.certificateStore)
+            .environment(deepLinkManager)
+            .environment(mitmCertificateController)
+            .environment(operations)
+            .environment(settings)
+            .environment(shortcutCenter)
+            .environment(softwareUpdater)
+            .environment(systemExtensionActivator)
+            .environment(wifiNetworkMonitor)
     }
 }
