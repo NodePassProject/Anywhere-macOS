@@ -55,9 +55,14 @@ struct ToolboxView: View {
         .scrollIndicators(.never)
         .onAppear {
             coreStatus = CoreStatus()
-            if presentedTool == .diagnosis {
+            if let tool = presentedTool, let windowID = Self.windowID(for: tool) {
                 presentedTool = nil
-                openWindow(id: ActivityMonitorView.windowID)
+                openWindow(id: windowID)
+            }
+        }
+        .task {
+            for await _ in AWNotificationCenter.observe([.tunnelSettings]) {
+                coreStatus = CoreStatus()
             }
         }
         .onChange(of: controlActiveState) { _, state in
@@ -72,11 +77,18 @@ struct ToolboxView: View {
 
     // MARK: - Destinations
 
-    private func action(for tool: Tool) -> () -> Void {
+    private static func windowID(for tool: Tool) -> String? {
         switch tool {
-        case .diagnosis:
-            { openWindow(id: ActivityMonitorView.windowID) }
-        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .gateway, .trustedCertificates, .scenarioMode, .about:
+        case .diagnosis: ActivityMonitorView.windowID
+        case .gateway: GatewayView.windowID
+        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
+        }
+    }
+
+    private func action(for tool: Tool) -> () -> Void {
+        if let windowID = Self.windowID(for: tool) {
+            { openWindow(id: windowID) }
+        } else {
             { presentedTool = tool }
         }
     }
@@ -98,8 +110,6 @@ struct ToolboxView: View {
             MITMView()
         case .modules:
             ModulesView()
-        case .gateway:
-            GatewayView()
         case .trustedCertificates:
             TrustedCertificatesView()
                 .environment(operations)
@@ -108,7 +118,7 @@ struct ToolboxView: View {
             ScenarioModeView()
         case .about:
             AboutView()
-        case .diagnosis:
+        case .diagnosis, .gateway:
             EmptyView()
         }
     }

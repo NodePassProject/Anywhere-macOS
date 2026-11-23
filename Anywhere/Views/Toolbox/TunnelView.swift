@@ -197,6 +197,11 @@ struct TunnelView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
+                        if scopeDraft.includeAllNetworks && AWCore.getGatewayModeEnabled() {
+                            scopeDraft.includeAllNetworks = false
+                            showingGatewayModeConflictAlert = true
+                            return
+                        }
                         save()
                         dismiss()
                     }

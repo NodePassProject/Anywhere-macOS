@@ -4424,16 +4424,16 @@
             "value" : "Chứng chỉ"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "證書"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "证书"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "證書"
           }
         }
       }
@@ -4772,16 +4772,16 @@
             "value" : "Chọn chế độ cho từng mạng"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為每個網絡選擇模式"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "为每个网络选择模式"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為每個網絡選擇模式"
           }
         }
       }
@@ -6703,64 +6703,6 @@
         }
       }
     },
-    "Devices using this Mac as their gateway can open these addresses to install the Anywhere Root Certificate." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكن للأجهزة التي تستخدم هذا الـ Mac كبوابة فتح هذه العناوين لتثبيت Anywhere Root Certificate."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Devices using this Mac as their gateway can open these addresses to install the Anywhere Root Certificate."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los dispositivos que usan este Mac como puerta de enlace pueden abrir estas direcciones para instalar Anywhere Root Certificate."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دستگاه‌هایی که از این Mac به‌عنوان دروازه استفاده می‌کنند می‌توانند با باز کردن این نشانی‌ها Anywhere Root Certificate را نصب کنند."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Устройства, использующие этот Mac в качестве шлюза, могут открыть эти адреса, чтобы установить корневой сертификат Anywhere."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu Mac’i ağ geçidi olarak kullanan cihazlar, Anywhere Root Certificate’ı yüklemek için bu adresleri açabilir."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Các thiết bị dùng máy Mac này làm cổng có thể mở các địa chỉ này để cài đặt Anywhere Root Certificate."
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以此 Mac 作為網關的裝置可開啟這些網址，以安裝 Anywhere Root Certificate。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将此 Mac 用作网关的设备可以打开这些地址来安装 Anywhere Root Certificate。"
-          }
-        }
-      }
-    },
     "Diagnosis" : {
       "localizations" : {
         "ar" : {
@@ -7037,16 +6979,16 @@
             "value" : "Chế độ trực tiếp"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "直連模式"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "直连模式"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直連模式"
           }
         }
       }
@@ -9342,13 +9284,13 @@
             "value" : "Toàn cục"
           }
         },
-        "zh-HK" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全局"
           }
         },
-        "zh-Hans" : {
+        "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全局"
@@ -9400,13 +9342,13 @@
             "value" : "Chế độ toàn cục"
           }
         },
-        "zh-HK" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全局模式"
           }
         },
-        "zh-Hans" : {
+        "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全局模式"
@@ -10871,16 +10813,16 @@
             "value" : "Cài đặt và tin cậy Anywhere Root Certificate trên thiết bị này để sử dụng MITM."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在此裝置上安裝並信任 Anywhere Root Certificate 以使用 MITM。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此设备上安装并信任 Anywhere Root Certificate 以使用 MITM。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此裝置上安裝並信任 Anywhere Root Certificate 以使用 MITM。"
           }
         }
       }
@@ -11524,6 +11466,7 @@
       }
     },
     "IP Address" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12282,6 +12225,7 @@
       }
     },
     "MAC Address" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12859,16 +12803,16 @@
             "value" : "Máy chủ hồ sơ MITM"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MITM 描述檔伺服器"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MITM 描述文件服务器"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MITM 描述檔伺服器"
           }
         }
       }
@@ -13752,6 +13696,64 @@
         }
       }
     },
+    "No Devices" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد أجهزة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin dispositivos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاهی وجود ندارد"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет устройств"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aygıt Yok"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thiết bị"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有设备"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有裝置"
+          }
+        }
+      }
+    },
     "No domain suffixes" : {
       "localizations" : {
         "ar" : {
@@ -14434,16 +14436,16 @@
             "value" : "Không có SSID"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有 SSID"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "无 SSID"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有 SSID"
           }
         }
       }
@@ -16179,16 +16181,16 @@
             "value" : "Hồ sơ"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "描述檔"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "描述文件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述檔"
           }
         }
       }
@@ -18508,13 +18510,13 @@
             "value" : "Định tuyến"
           }
         },
-        "zh-HK" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分流"
           }
         },
-        "zh-Hans" : {
+        "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分流"
@@ -18566,13 +18568,13 @@
             "value" : "Chế độ định tuyến"
           }
         },
-        "zh-HK" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分流模式"
           }
         },
-        "zh-Hans" : {
+        "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分流模式"
@@ -19030,16 +19032,16 @@
             "value" : "Chế độ kịch bản"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "場景模式"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "场景模式"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場景模式"
           }
         }
       }
@@ -19689,6 +19691,64 @@
         }
       }
     },
+    "Set the router and DNS on another device to the addresses shown here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عيّن الموجّه و DNS على جهاز آخر إلى العناوين المعروضة هنا."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the router and DNS on another device to the addresses shown here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura el router y el DNS de otro dispositivo con las direcciones que se muestran aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روتر و DNS دستگاه دیگر را روی نشانی‌های نمایش‌داده‌شده در اینجا تنظیم کنید."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите на другом устройстве показанные здесь адреса маршрутизатора и DNS."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir aygıtın yönlendirici ve DNS ayarlarına burada gösterilen adresleri girin."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt bộ định tuyến và DNS trên thiết bị khác thành các địa chỉ hiển thị ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将其他设备的路由器和 DNS 设置为这里显示的地址。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將其他裝置的路由器和 DNS 設定為這裡顯示的位址。"
+          }
+        }
+      }
+    },
     "Sets the mode Anywhere runs in." : {
       "localizations" : {
         "ar" : {
@@ -19733,16 +19793,16 @@
             "value" : "Đặt chế độ hoạt động của Anywhere."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "設定 Anywhere 的運作模式。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置 Anywhere 的运行模式。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 Anywhere 的運作模式。"
           }
         }
       }
@@ -20322,16 +20382,16 @@
             "value" : "Trực tiếp nghiêm ngặt"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "嚴格直連"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "严格直连"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嚴格直連"
           }
         }
       }
@@ -20380,16 +20440,16 @@
             "value" : "Toàn cục nghiêm ngặt"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "嚴格全局"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "严格全局"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "嚴格全局"
           }
         }
       }
@@ -20960,16 +21020,16 @@
             "value" : "Đã chuyển sang chế độ %@."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已切換至%@模式。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已切换到%@模式。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已切換至%@模式。"
           }
         }
       }
@@ -21076,16 +21136,16 @@
             "value" : "Chuyển giữa chế độ định tuyến và chế độ trực tiếp."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在分流模式與直連模式之間切換。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在分流模式和直连模式之间切换。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在分流模式與直連模式之間切換。"
           }
         }
       }
@@ -21134,16 +21194,16 @@
             "value" : "Chuyển giữa chế độ định tuyến và chế độ toàn cục."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在分流模式與全局模式之間切換。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "在分流模式和全局模式之间切换。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在分流模式與全局模式之間切換。"
           }
         }
       }
@@ -21659,16 +21719,16 @@
             "value" : "Chế độ mà Anywhere chuyển sang khi kết nối với từng SSID."
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "連接各個 SSID 時，Anywhere 切換至的模式。"
-          }
-        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "连接到各个 SSID 时，Anywhere 切换到的模式。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接各個 SSID 時，Anywhere 切換至的模式。"
           }
         }
       }
@@ -24584,13 +24644,13 @@
             "value" : "Wi-Fi"
           }
         },
-        "zh-HK" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"
           }
         },
-        "zh-Hans" : {
+        "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"

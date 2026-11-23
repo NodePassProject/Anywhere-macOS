@@ -100,6 +100,14 @@ struct AnywhereApp: App {
         }
         .defaultSize(Self.defaultWindowSize)
         .handlesExternalEvents(matching: [])
+
+        Window("Gateway", id: GatewayView.windowID) {
+            GatewayView()
+                .modifier(appEnvironment)
+        }
+        .windowBackgroundDragBehavior(.enabled)
+        .defaultSize(width: 840, height: 580)
+        .handlesExternalEvents(matching: [])
     }
 
     private static let defaultWindowSize = CGSize(width: 960, height: 600)

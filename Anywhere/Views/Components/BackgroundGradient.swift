@@ -19,3 +19,16 @@ struct BackgroundGradient: View {
         )
     }
 }
+
+struct ThemeBackground: View {
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        switch settings.theme.backgroundStyle {
+        case .gradient:
+            BackgroundGradient()
+        case .material:
+            WindowMaterial()
+        }
+    }
+}
