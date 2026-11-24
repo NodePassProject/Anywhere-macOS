@@ -185,12 +185,19 @@ struct ProxyEditorView: View {
                     label("Morph", systemName: "waveform", tint: .indigo)
                 }
                 if draft.nowhereMorph {
+                    Picker(selection: $draft.nowhereCipher) {
+                        ForEach(NowhereMorphCipher.allCases, id: \.self) { cipher in
+                            Text(cipher.displayName).tag(cipher)
+                        }
+                    } label: {
+                        label("Cipher", systemName: "lock.fill", tint: .red)
+                    }
                     Picker(selection: $draft.nowhereMorphPrelude) {
                         ForEach(NowhereMorphPrelude.allCases, id: \.self) { prelude in
                             Text(prelude.displayName).tag(prelude)
                         }
                     } label: {
-                        label("Prelude", systemName: "text.line.first.and.arrowtriangle.forward", tint: .indigo)
+                        label("Prelude", systemName: "text.line.first.and.arrowtriangle.forward", tint: .orange)
                     }
                 }
             }

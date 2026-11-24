@@ -18,6 +18,7 @@ struct ProxyDraft {
     var nowhereKey = ""
     var nowhereNetwork: NowhereNetwork = .tcp
     var nowhereMorph = true
+    var nowhereCipher: NowhereMorphCipher = .chacha
     var nowhereMorphPrelude: NowhereMorphPrelude = .fade
 
     var vlessUUID = ""
@@ -154,6 +155,7 @@ struct ProxyDraft {
             nowhereKey = nowhere.key
             nowhereNetwork = nowhere.network
             nowhereMorph = nowhere.morph
+            nowhereCipher = nowhere.cipher
             nowhereMorphPrelude = nowhere.morphPrelude
         }
         if let vless = configuration.vless {
@@ -372,7 +374,8 @@ struct ProxyDraft {
                 key: nowhereKey,
                 network: nowhereNetwork,
                 morph: nowhereMorph,
-                morphPrelude: nowhereMorphPrelude
+                morphPrelude: nowhereMorphPrelude,
+                cipher: nowhereCipher
             ))
         case .vless:
             guard let uuid = UUID(vlessString: vlessUUID), let security = vlessSecurityLayer else { return nil }
