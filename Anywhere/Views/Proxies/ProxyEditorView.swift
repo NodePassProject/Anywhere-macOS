@@ -96,7 +96,7 @@ struct ProxyEditorView: View {
             field("Port", systemName: "123.rectangle", tint: .cyan, text: $draft.serverPort, prompt: Text(verbatim: "443"))
             switch draft.selectedProtocol {
             case .nowhere:
-                field("Key", systemName: "key.fill", tint: .green, text: $draft.nowhereKey, prompt: Text("Key"))
+                field("Nowhere.Key", systemName: "key.fill", tint: .green, text: $draft.nowhereKey, prompt: Text("Nowhere.Key"))
             case .vless:
                 field("UUID", comment: "UUID for VLESS protocol", systemName: "key.fill", tint: .green, text: $draft.vlessUUID, prompt: Text("UUID", comment: "UUID for VLESS protocol"))
                 field("Encryption", comment: "Encryption for VLESS protocol", systemName: "lock.fill", tint: .red, text: $draft.vlessEncryption, prompt: Text(verbatim: "none"))
@@ -121,7 +121,7 @@ struct ProxyEditorView: View {
                 field("Private Key", comment: "Private Key for Sudoku protocol Tsumux feature", systemName: "key.fill", tint: .green, text: $draft.sudokuKey, prompt: Text("Private Key", comment: "Private Key for Sudoku protocol Tsumux feature"))
                 field("Padding Rate", comment: "Padding Rate for Sudoku protocol Tsumux feature", systemName: "plus.circle.fill", tint: .orange, text: $draft.sudokuPaddingRateText, prompt: Text(verbatim: "0"))
             case .sudoku:
-                field("Key", comment: "Key for Sudoku protocol", systemName: "key.fill", tint: .green, text: $draft.sudokuKey, prompt: Text("Key", comment: "Key for Sudoku protocol"))
+                field("Sudoku.Key", systemName: "key.fill", tint: .green, text: $draft.sudokuKey, prompt: Text("Sudoku.Key"))
                 Picker(selection: $draft.sudokuAEADMethod) {
                     ForEach(SudokuAEADMethod.allCases, id: \.self) { method in
                         Text(method.displayName).tag(method)
