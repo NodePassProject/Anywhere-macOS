@@ -11,7 +11,7 @@ import AnywhereCore
 import AnywhereData
 
 nonisolated private struct CertificateDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.x509Certificate]
+    static let readableContentTypes: [UTType] = [.pkcs12]
 
     let data: Data
 
@@ -37,6 +37,8 @@ struct MITMCertificateView: View {
 
     @State private var exportedDocument: CertificateDocument?
     @State private var isExporting = false
+    @State private var exportPassword = ""
+    @State private var showExportPassword = false
     @State private var isImporting = false
     @State private var pendingImport: Data?
     @State private var importPassword = ""
@@ -74,7 +76,7 @@ struct MITMCertificateView: View {
             .fileExporter(
                 isPresented: $isExporting,
                 document: exportedDocument,
-                contentType: .x509Certificate,
+                contentType: .pkcs12,
                 defaultFilename: Self.fileName
             ) { result in
                 if case .failure(let error) = result {
@@ -100,6 +102,18 @@ struct MITMCertificateView: View {
             } message: {
                 Text("Enter the password for the certificate file.")
             }
+            .alert("Export Certificate", isPresented: $showExportPassword) {
+                SecureField("Password", text: $exportPassword)
+                Button("Export") {
+                    exportCertificate()
+                }
+                .disabled(exportPassword.isEmpty)
+                Button("Cancel", role: .cancel) {
+                    exportPassword = ""
+                }
+            } message: {
+                Text("Set a password to protect the exported certificate and its private key.")
+            }
             .alert("Delete Certificate", isPresented: $showDeleteConfirm) {
                 Button("Delete", role: .destructive) {
                     controller.delete()
@@ -123,7 +137,8 @@ struct MITMCertificateView: View {
                     installCertificate()
                 }
                 Button("Export Certificate", systemImage: "square.and.arrow.up") {
-                    exportCertificate()
+                    exportPassword = ""
+                    showExportPassword = true
                 }
             }
             Section {
@@ -222,12 +237,13 @@ struct MITMCertificateView: View {
     }
 
     private func exportCertificate() {
-        guard let data = controller.certificateData() else {
-            errorMessage = String(localized: "Failed to export certificate.")
-            return
+        defer { exportPassword = "" }
+        do {
+            exportedDocument = CertificateDocument(data: try controller.exportCertificate(password: exportPassword))
+            isExporting = true
+        } catch {
+            errorMessage = String(localized: "Failed to export certificate.") + "\n" + String(describing: error)
         }
-        exportedDocument = CertificateDocument(data: data)
-        isExporting = true
     }
 }
 

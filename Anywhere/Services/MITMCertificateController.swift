@@ -71,6 +71,10 @@ final class MITMCertificateController {
         store.exportCertificateDER()
     }
 
+    func exportCertificate(password: String) throws -> Data {
+        try store.exportPKCS12(password: password)
+    }
+
     private func currentState() -> (hasCA: Bool, isTrusted: Bool) {
         let exists = store.exportCertificateDER() != nil
         return (exists, exists && store.isCATrusted())
