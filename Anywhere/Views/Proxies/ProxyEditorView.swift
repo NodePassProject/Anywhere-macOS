@@ -185,6 +185,13 @@ struct ProxyEditorView: View {
                     label("Morph", systemName: "waveform", tint: .indigo)
                 }
                 if draft.nowhereMorph {
+                    Picker(selection: $draft.nowhereGrade) {
+                        ForEach(NowhereMorphGrade.allCases, id: \.self) { grade in
+                            Text(grade.displayName).tag(grade)
+                        }
+                    } label: {
+                        label("Grade", systemName: "slider.horizontal.3", tint: .cyan)
+                    }
                     Picker(selection: $draft.nowhereCipher) {
                         ForEach(NowhereMorphCipher.allCases, id: \.self) { cipher in
                             Text(cipher.displayName).tag(cipher)
