@@ -27,6 +27,7 @@ struct PurifyView: View {
     private static let rejectConfigurationId = "REJECT"
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var settings
     @Environment(Operations.self) private var operations
     @Environment(RoutingRuleSetStore.self) private var routingRuleSetStore
 
@@ -58,7 +59,9 @@ struct PurifyView: View {
                 Toggle("Block Advertisements", isOn: $adBlockEnabled)
             }
             Section {
-                Toggle("Prevent DNS Leak", isOn: $draft.preventDNSLeak)
+                let enforced = settings.proxyMode.enforcedPreventDNSLeak
+                Toggle("Prevent DNS Leak", isOn: enforced.map { .constant($0) } ?? $draft.preventDNSLeak)
+                    .disabled(enforced != nil)
             } footer: {
                 Text("Provide extra DNS security.")
             }
