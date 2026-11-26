@@ -261,11 +261,15 @@ struct TunnelView: View {
         Section("Included Routes") {
             DraftTable($includedRouteDrafts, value: \.value, prompt: "198.51.100.0/24", emptyText: "No included routes") {
                 RouteDraft(value: "")
+            } accessory: { draft in
+                routeWarning(draft.wrappedValue.value)
             }
         }
         Section("Excluded Routes") {
             DraftTable($excludedRouteDrafts, value: \.value, prompt: "198.51.100.0/24", emptyText: "No excluded routes") {
                 RouteDraft(value: "")
+            } accessory: { draft in
+                routeWarning(draft.wrappedValue.value)
             }
         }
     }
@@ -274,7 +278,25 @@ struct TunnelView: View {
         Section("Excluded Domain Suffixes") {
             DraftTable($suffixDrafts, value: \.value, prompt: "example.com", emptyText: "No excluded domain suffixes") {
                 DomainSuffixDraft(value: "")
+            } accessory: { draft in
+                domainSuffixWarning(draft.wrappedValue.value)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func routeWarning(_ value: String) -> some View {
+        let route = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !route.isEmpty && IPRoute(route) == nil {
+            InputWarningButton(title: "Invalid Route", message: "Enter a valid route.")
+        }
+    }
+
+    @ViewBuilder
+    private func domainSuffixWarning(_ value: String) -> some View {
+        let suffix = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !suffix.isEmpty && DNSName.normalizedDomainSuffix(suffix) == nil {
+            InputWarningButton(title: "Invalid Domain Suffix", message: "Enter a valid domain suffix.")
         }
     }
 
@@ -345,8 +367,7 @@ struct TunnelView: View {
             HStack(spacing: 6) {
                 Text(title)
                 if !value.isEmpty && !isValid(value) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                    InputWarningButton(title: "Invalid DNS Server", message: "Enter a valid DNS server.")
                 }
             }
         }
@@ -460,8 +481,7 @@ private struct HostMappingTable: View {
                         .focused($focusedField, equals: .address(mapping.id))
                         .id(Field.address(mapping.id))
                     if !mapping.isBlank && !mapping.trimmed.isValid {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
+                        InputWarningButton(title: "Invalid Host Mapping", message: "Enter a valid host mapping.")
                     }
                 }
             }

@@ -229,6 +229,8 @@ struct RoutingView: View {
             } label: {
                 TextWithColorfulIcon(title: "Country Bypass", systemName: "globe.americas.fill", foregroundStyle: .white, backgroundStyle: Color.blue.gradient)
             }
+        } footer: {
+            Text("Route traffic to your home country directly.")
         }
         Section {
             ForEach(routingRuleSetStore.builtInServiceRuleSets.filter { !$0.isCustom }) { ruleSet in
