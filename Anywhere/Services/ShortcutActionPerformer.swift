@@ -33,6 +33,8 @@ final class ShortcutActionPerformer {
             guard canToggleVPN else { return }
             container.tunnel.startError = nil
             operations.tunnel.toggle()
+        case .openAnywhere:
+            openWindow(id: "main")
         case .openGatewayUtility:
             openWindow(id: GatewayUtilityView.windowID)
         case .openActivityMonitor:

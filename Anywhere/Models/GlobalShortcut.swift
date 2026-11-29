@@ -11,16 +11,18 @@ import AnywhereCore
 
 nonisolated enum ShortcutAction: Hashable {
     case toggleVPN
+    case openAnywhere
     case openGatewayUtility
     case openActivityMonitor
     case setMode(ProxyMode)
 
-    static let general: [ShortcutAction] = [.toggleVPN, .openGatewayUtility, .openActivityMonitor]
+    static let general: [ShortcutAction] = [.toggleVPN, .openAnywhere, .openGatewayUtility, .openActivityMonitor]
     static let modes: [ShortcutAction] = ProxyMode.allCases.map(ShortcutAction.setMode)
 
     var storageKey: String {
         switch self {
         case .toggleVPN: "toggleVPN"
+        case .openAnywhere: "openAnywhere"
         case .openGatewayUtility: "openGatewayUtility"
         case .openActivityMonitor: "openActivityMonitor"
         case .setMode(let mode): "mode.\(mode.rawValue)"
@@ -30,6 +32,7 @@ nonisolated enum ShortcutAction: Hashable {
     var title: String {
         switch self {
         case .toggleVPN: String(localized: "Toggle VPN")
+        case .openAnywhere: String(localized: "Open Anywhere")
         case .openGatewayUtility: String(localized: "Gateway Utility")
         case .openActivityMonitor: String(localized: "Activity Monitor")
         case .setMode(let mode): mode.title

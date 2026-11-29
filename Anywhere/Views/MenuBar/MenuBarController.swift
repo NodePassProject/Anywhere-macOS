@@ -102,7 +102,7 @@ final class MenuBarController: NSObject {
 
         let openItem = NSMenuItem(
             title: String(localized: "Open Anywhere"),
-            action: #selector(openMainWindow),
+            action: #selector(openAnywhere),
             keyEquivalent: ""
         )
         openItem.target = self
@@ -122,6 +122,7 @@ final class MenuBarController: NSObject {
         activityMonitorItem.target = self
 
         shortcutMenuItems[.toggleVPN] = toggleMenuItem
+        shortcutMenuItems[.openAnywhere] = openItem
         shortcutMenuItems[.openGatewayUtility] = gatewayUtilityItem
         shortcutMenuItems[.openActivityMonitor] = activityMonitorItem
 
@@ -353,9 +354,8 @@ final class MenuBarController: NSObject {
         operations.latency.testChains(container.chainStore.chains)
     }
 
-    @objc private func openMainWindow() {
-        EnvironmentValues().openWindow(id: "main")
-        NSApplication.shared.activate()
+    @objc private func openAnywhere() {
+        performer.perform(.openAnywhere)
     }
 
     @objc private func openActivityMonitor() {
