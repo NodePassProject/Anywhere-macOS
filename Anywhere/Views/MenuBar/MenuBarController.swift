@@ -125,12 +125,6 @@ final class MenuBarController: NSObject {
         shortcutMenuItems[.openGatewayUtility] = gatewayUtilityItem
         shortcutMenuItems[.openActivityMonitor] = activityMonitorItem
 
-        let quitItem = NSMenuItem(
-            title: String(localized: "Quit Anywhere"),
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        )
-
         let menu = Self.makeEmptyMenu()
         menu.items = [
             statusMenuItem,
@@ -142,8 +136,6 @@ final class MenuBarController: NSObject {
             openItem,
             gatewayUtilityItem,
             activityMonitorItem,
-            .separator(),
-            quitItem,
         ]
         return menu
     }
