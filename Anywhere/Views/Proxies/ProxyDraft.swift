@@ -90,12 +90,6 @@ struct ProxyDraft {
     var sudokuHTTPMaskTLS = false
     var sudokuHTTPMaskHost = ""
     var sudokuHTTPMaskPathRoot = ""
-    var sudokuTsumux = false
-    var sudokuServerKey = ""
-    var sudokuPaddingRateText = "0"
-    var sudokuUDP: TsudokuUDP = .on
-    var sudokuHTTPHT = false
-    var sudokuHTTPHTHost = ""
 
     var trojanPassword = ""
     var trojanSNI = ""
@@ -132,10 +126,6 @@ struct ProxyDraft {
     var isVLESSTLS: Bool { vlessSecurity == "tls" }
     var isHysteria: Bool { selectedProtocol == .hysteria }
     var isSudoku: Bool { selectedProtocol == .sudoku }
-    var isTsumux: Bool { isSudoku && sudokuTsumux }
-    var sudokuPaddingRate: Double? {
-        Double(sudokuPaddingRateText.replacingOccurrences(of: ",", with: ".")).flatMap { (0...1).contains($0) ? $0 : nil }
-    }
     var isTrojan: Bool { selectedProtocol == .trojan }
     var isAnyTLS: Bool { selectedProtocol == .anytls }
     var isShadowsocks: Bool { selectedProtocol == .shadowsocks }
@@ -259,12 +249,6 @@ struct ProxyDraft {
             sudokuHTTPMaskTLS = sudoku.httpMask.tls
             sudokuHTTPMaskHost = sudoku.httpMask.host
             sudokuHTTPMaskPathRoot = sudoku.httpMask.pathRoot
-            sudokuTsumux = sudoku.tsumux
-            sudokuServerKey = sudoku.serverKey
-            sudokuPaddingRateText = String(sudoku.paddingRate)
-            sudokuUDP = sudoku.udp
-            sudokuHTTPHT = sudoku.httpht
-            sudokuHTTPHTHost = sudoku.httphtHost
         case .trojan(let trojan):
             let tls = trojan.tlsConfiguration ?? TLSConfiguration(serverName: "")
             trojanPassword = trojan.password
@@ -332,10 +316,6 @@ struct ProxyDraft {
             }
             return true
         case .sudoku:
-            if sudokuTsumux {
-                guard sudokuPaddingRate != nil else { return false }
-                return SudokuConfiguration.isTsudokuKey(sudokuServerKey) && SudokuConfiguration.isTsudokuKey(sudokuKey)
-            }
             guard !sudokuKey.isEmpty else { return false }
             guard let min = Int(sudokuPaddingMinText), let max = Int(sudokuPaddingMaxText) else { return false }
             return (0...100).contains(min) && min <= max && max <= 100
@@ -422,13 +402,7 @@ struct ProxyDraft {
                     tls: sudokuHTTPMaskTLS,
                     host: sudokuHTTPMaskHost,
                     pathRoot: sudokuHTTPMaskPathRoot
-                ),
-                tsumux: sudokuTsumux,
-                serverKey: sudokuServerKey,
-                paddingRate: sudokuPaddingRate ?? 0,
-                udp: sudokuUDP,
-                httpht: sudokuHTTPHT,
-                httphtHost: sudokuHTTPHTHost
+                )
             ))
         case .trojan:
             outbound = .trojan(TrojanConfiguration(

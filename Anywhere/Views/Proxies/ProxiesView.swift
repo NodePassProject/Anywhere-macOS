@@ -828,7 +828,6 @@ private struct ProxyCard: View {
         if let securityLayerTag = item.securityLayerTag { parts.append(securityLayerTag) }
         if item.isVision { parts.append("Vision") }
         if item.isMorph { parts.append(String(localized: "Morph")) }
-        if item.isTsumux { parts.append("Tsumux") }
         return parts.joined(separator: " · ")
     }
 

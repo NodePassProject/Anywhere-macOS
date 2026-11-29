@@ -315,7 +315,7 @@
 			mainGroup = 38E70F2230A176A700A787A5;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				D5A1C0DE0000000000000021 /* XCLocalSwiftPackageReference "Packages/AnywhereKit" */,
+				D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */,
 				D5A1C0DE0000000000000051 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 110;
@@ -801,14 +801,15 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		D5A1C0DE0000000000000021 /* XCLocalSwiftPackageReference "Packages/AnywhereKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/AnywhereKit;
-		};
-/* End XCLocalSwiftPackageReference section */
-
 /* Begin XCRemoteSwiftPackageReference section */
+		D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/NodePassProject/AnywhereKit.git";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 2.7.0;
+			};
+		};
 		D5A1C0DE0000000000000051 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sparkle-project/Sparkle";
@@ -822,22 +823,27 @@
 /* Begin XCSwiftPackageProductDependency section */
 		D5A1C0DE0000000000000031 /* AnywhereCore */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */;
 			productName = AnywhereCore;
 		};
 		D5A1C0DE0000000000000032 /* AnywhereData */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */;
 			productName = AnywhereData;
 		};
 		D5A1C0DE0000000000000035 /* AnywhereCore */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */;
 			productName = AnywhereCore;
 		};
 		D5A1C0DE0000000000000036 /* AnywhereEngine */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */;
 			productName = AnywhereEngine;
 		};
 		D5A1C0DE0000000000000037 /* AnywhereCore */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D5A1C0DE0000000000000021 /* XCRemoteSwiftPackageReference "AnywhereKit" */;
 			productName = AnywhereCore;
 		};
 		D5A1C0DE0000000000000052 /* Sparkle */ = {

@@ -58,14 +58,6 @@ struct ProxyEditorView: View {
             }
 
             moreSettings
-
-            if draft.isSudoku && configuration != nil {
-                Section {
-                    Toggle(isOn: $draft.sudokuTsumux) {
-                        label("Tsumux", comment: "Tsumux for Sudoku protocol", systemName: "point.3.connected.trianglepath.dotted", tint: .pink)
-                    }
-                }
-            }
         }
         .formStyle(.grouped)
         .frame(width: 540, height: 540)
@@ -116,10 +108,6 @@ struct ProxyEditorView: View {
                     field("Maximum Packet Size", comment: "Maximum Packet Size for Hysteria protocol Gecko obfuscation", systemName: "plus.circle.fill", tint: .orange, text: $draft.hysteriaObfuscationMaxText, prompt: Text(verbatim: String(HysteriaObfuscation.geckoMaxPacketSizeDefault)))
                     field("Minimum Packet Size", comment: "Minimum Packet Size for Hysteria protocol Gecko obfuscation", systemName: "minus.circle.fill", tint: .orange, text: $draft.hysteriaObfuscationMinText, prompt: Text(verbatim: String(HysteriaObfuscation.geckoMinPacketSizeDefault)))
                 }
-            case .sudoku where draft.sudokuTsumux:
-                field("Server Key", comment: "Server Key for Sudoku protocol Tsumux feature", systemName: "key.horizontal.fill", tint: .teal, text: $draft.sudokuServerKey, prompt: Text("Server Key", comment: "Server Key for Sudoku protocol Tsumux feature"))
-                field("Private Key", comment: "Private Key for Sudoku protocol Tsumux feature", systemName: "key.fill", tint: .green, text: $draft.sudokuKey, prompt: Text("Private Key", comment: "Private Key for Sudoku protocol Tsumux feature"))
-                field("Padding Rate", comment: "Padding Rate for Sudoku protocol Tsumux feature", systemName: "plus.circle.fill", tint: .orange, text: $draft.sudokuPaddingRateText, prompt: Text(verbatim: "0"))
             case .sudoku:
                 field("Sudoku.Key", systemName: "key.fill", tint: .green, text: $draft.sudokuKey, prompt: Text("Sudoku.Key"))
                 Picker(selection: $draft.sudokuAEADMethod) {
@@ -230,16 +218,6 @@ struct ProxyEditorView: View {
                 if draft.hysteriaCC == .brutal {
                     field("Upload Speed", comment: "Upload Speed for Hysteria protocol", systemName: "arrow.up.circle.fill", tint: .blue, text: $draft.hysteriaUploadMbpsText, prompt: Text("Mbps"))
                     field("Download Speed", comment: "Download Speed for Hysteria protocol", systemName: "arrow.down.circle.fill", tint: .blue, text: $draft.hysteriaDownloadMbpsText, prompt: Text("Mbps"))
-                }
-            }
-        case .sudoku where draft.sudokuTsumux:
-            Section {
-                Picker(selection: $draft.sudokuUDP) {
-                    ForEach(TsudokuUDP.allCases, id: \.self) { udp in
-                        Text(udp.displayName).tag(udp)
-                    }
-                } label: {
-                    label("UDP", systemName: "arrow.up.arrow.down.circle.fill", tint: .teal)
                 }
             }
         case .sudoku:
@@ -397,16 +375,7 @@ struct ProxyEditorView: View {
             }
         }
 
-        if draft.isTsumux {
-            Section {
-                Toggle(isOn: $draft.sudokuHTTPHT) {
-                    label("HTTPHT", comment: "HTTPHT for Sudoku protocol Tsumux feature", systemName: "theatermasks.fill", tint: .purple)
-                }
-                if draft.sudokuHTTPHT {
-                    field("Host", systemName: "network", tint: .blue, text: $draft.sudokuHTTPHTHost, prompt: Text(verbatim: "http://server"))
-                }
-            }
-        } else if draft.isSudoku {
+        if draft.isSudoku {
             Section {
                 Toggle(isOn: $draft.sudokuHTTPMaskEnabled) {
                     label("HTTP Mask", comment: "HTTP Mask for Sudoku protocol", systemName: "theatermasks.fill", tint: .purple)

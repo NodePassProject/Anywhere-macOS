@@ -10467,9 +10467,6 @@
     "HTTP Mask" : {
       "shouldTranslate" : false
     },
-    "HTTPHT" : {
-      "shouldTranslate" : false
-    },
     "HTTPUpgrade" : {
       "shouldTranslate" : false
     },
@@ -16292,9 +16289,6 @@
         }
       }
     },
-    "Padding Rate" : {
-      "shouldTranslate" : false
-    },
     "Password" : {
       "localizations" : {
         "ar" : {
@@ -16993,10 +16987,6 @@
           }
         }
       }
-    },
-    "Private Key" : {
-      "comment" : "Private Key for Sudoku protocol Tsumux feature",
-      "shouldTranslate" : false
     },
     "Profile" : {
       "localizations" : {
@@ -20428,10 +20418,6 @@
           }
         }
       }
-    },
-    "Server Key" : {
-      "comment" : "Server Key for Sudoku protocol Tsumux feature",
-      "shouldTranslate" : false
     },
     "Servers" : {
       "localizations" : {
@@ -24424,9 +24410,6 @@
           }
         }
       }
-    },
-    "Tsumux" : {
-      "shouldTranslate" : false
     },
     "Tunnel" : {
       "localizations" : {
