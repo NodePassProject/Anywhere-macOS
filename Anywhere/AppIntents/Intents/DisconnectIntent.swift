@@ -20,6 +20,7 @@ struct DisconnectIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        LaunchConnector.cancel()
         try await container.awaitTunnelReady()
 
         let tunnel = container.tunnel

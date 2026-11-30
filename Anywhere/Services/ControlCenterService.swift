@@ -65,6 +65,9 @@ final class ControlCenterService {
 
     private func setVPN(on: Bool) async {
         defer { publishVPNState() }
+        if !on {
+            LaunchConnector.cancel()
+        }
         do {
             try await container.awaitStoresLoaded()
             try await container.awaitTunnelReady()

@@ -81,7 +81,7 @@ struct ToolboxView: View {
         switch tool {
         case .diagnosis: ActivityMonitorView.windowID
         case .gateway: GatewayUtilityView.windowID
-        case .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
+        case .general, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
         }
     }
 
@@ -96,6 +96,8 @@ struct ToolboxView: View {
     @ViewBuilder
     private func sheet(for tool: Tool) -> some View {
         switch tool {
+        case .general:
+            GeneralView()
         case .data:
             DataView()
         case .personalization:
@@ -158,7 +160,7 @@ struct ToolboxView: View {
             return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
         case .about:
             return ToolStatus(Self.version, .neutral)
-        case .personalization, .purify, .routing, .diagnosis:
+        case .general, .personalization, .purify, .routing, .diagnosis:
             return nil
         }
     }

@@ -42,6 +42,7 @@ struct AnywhereApp: App {
         let settings = AppSettings()
         let performer = ShortcutActionPerformer(container: container, operations: operations, settings: settings)
         let shortcutCenter = GlobalShortcutCenter(performer: performer)
+        LaunchConnector.start(container: container, operations: operations)
 
         AppDependencyManager.shared.add(dependency: container)
         AppDependencyManager.shared.add(dependency: operations)
