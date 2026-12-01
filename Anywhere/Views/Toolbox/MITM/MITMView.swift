@@ -96,6 +96,10 @@ struct MITMView: View {
                         Toggle(isOn: $draft.isEnabled) {
                             TextWithColorfulIcon(title: "MITM", systemName: "key.horizontal.fill", foregroundStyle: .white, backgroundStyle: Color.teal.gradient)
                         }
+                        if draft.isEnabled {
+                            Toggle("MITM for this Mac", isOn: $draft.isHostEnabled)
+                            Toggle("MITM for Gateway", isOn: $draft.isGatewayEnabled)
+                        }
                     }
                 }
             }

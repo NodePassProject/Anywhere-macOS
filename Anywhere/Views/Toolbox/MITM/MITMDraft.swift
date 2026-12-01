@@ -11,12 +11,16 @@ import AnywhereData
 
 struct MITMDraft: Equatable {
     var isEnabled = false
+    var isHostEnabled = true
+    var isGatewayEnabled = true
     var ruleSets: [MITMRuleSet] = []
 
     init() {}
 
     init(store: MITMRuleSetStore) {
         isEnabled = store.isEnabled
+        isHostEnabled = AWCore.getMITMHostEnabled()
+        isGatewayEnabled = AWCore.getMITMGatewayEnabled()
         ruleSets = store.ruleSets
     }
 
@@ -38,6 +42,11 @@ struct MITMDraft: Equatable {
     func store(changesFrom initial: MITMDraft, in store: MITMRuleSetStore, using operations: MITMRuleSetOperations) {
         if isEnabled != initial.isEnabled {
             operations.setEnabled(isEnabled)
+        }
+        if isHostEnabled != initial.isHostEnabled || isGatewayEnabled != initial.isGatewayEnabled {
+            AWCore.setMITMHostEnabled(isHostEnabled)
+            AWCore.setMITMGatewayEnabled(isGatewayEnabled)
+            AWNotificationCenter.post(.tunnelSettings)
         }
 
         let ids = Set(ruleSets.map(\.id))
