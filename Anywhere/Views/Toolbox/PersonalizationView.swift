@@ -12,6 +12,7 @@ import AnywhereData
 private enum PersonalizationPane: CaseIterable, Identifiable {
     case appIcon
     case theme
+    case shortcuts
 
     var id: Self { self }
 
@@ -19,6 +20,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         switch self {
         case .appIcon: "App Icon"
         case .theme: "Theme"
+        case .shortcuts: "Keyboard Shortcuts"
         }
     }
 
@@ -26,6 +28,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         switch self {
         case .appIcon: "app.fill"
         case .theme: "paintbrush.fill"
+        case .shortcuts: "keyboard.fill"
         }
     }
 
@@ -33,6 +36,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         switch self {
         case .appIcon: .blue
         case .theme: .pink
+        case .shortcuts: .gray
         }
     }
 }
@@ -42,11 +46,14 @@ struct PersonalizationView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
+    @Environment(GlobalShortcutCenter.self) private var shortcutCenter
 
     @State private var selectedPane = PersonalizationPane.appIcon
 
     @State private var appIcon = AppIcon.current
     @State private var theme = Theme()
+    @State private var shortcuts: [ShortcutAction: GlobalShortcut] = [:]
+    @State private var recordingAction: ShortcutAction?
 
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
@@ -62,6 +69,8 @@ struct PersonalizationView: View {
                     appIconSections
                 case .theme:
                     themeSections
+                case .shortcuts:
+                    shortcutSections
                 }
             }
             .formStyle(.grouped)
@@ -73,6 +82,15 @@ struct PersonalizationView: View {
                             theme = Theme()
                         }
                         .disabled(theme == Theme())
+                    }
+                }
+                if selectedPane == .shortcuts {
+                    ToolbarItem {
+                        Button("Reset") {
+                            recordingAction = nil
+                            shortcuts = [:]
+                        }
+                        .disabled(shortcuts.isEmpty)
                     }
                 }
                 ToolbarItem(placement: .cancellationAction) {
@@ -90,6 +108,10 @@ struct PersonalizationView: View {
                 }
             }
             .onAppear { loadInitial() }
+            .onChange(of: recordingAction) { _, recordingAction in
+                shortcutCenter.isSuspended = recordingAction != nil
+            }
+            .onDisappear { shortcutCenter.isSuspended = false }
         }
         .sheetSplitViewFrame()
     }
@@ -228,14 +250,56 @@ struct PersonalizationView: View {
         }
     }
 
+    // MARK: - Keyboard Shortcuts
+
+    @ViewBuilder
+    private var shortcutSections: some View {
+        Section {
+            ForEach(ShortcutAction.general, id: \.self) { action in
+                shortcutRow(action)
+            }
+        }
+        Section("Mode") {
+            ForEach(ShortcutAction.modes, id: \.self) { action in
+                shortcutRow(action)
+            }
+        }
+    }
+
+    private func shortcutRow(_ action: ShortcutAction) -> some View {
+        LabeledContent(action.title) {
+            ShortcutRecorder(
+                shortcut: Binding {
+                    shortcuts[action]
+                } set: { newValue in
+                    if let newValue {
+                        shortcuts = shortcuts.filter { $0.value != newValue }
+                    }
+                    shortcuts[action] = newValue
+                },
+                isRecording: Binding {
+                    recordingAction == action
+                } set: { isRecording in
+                    if isRecording {
+                        recordingAction = action
+                    } else if recordingAction == action {
+                        recordingAction = nil
+                    }
+                }
+            )
+        }
+    }
+
     // MARK: - Persistence
 
     private func loadInitial() {
         theme = settings.theme
+        shortcuts = shortcutCenter.shortcuts
     }
 
     private func save() {
         settings.theme = theme
+        shortcutCenter.shortcuts = shortcuts
         if appIcon != AppIcon.current {
             AppIcon.current = appIcon
         }

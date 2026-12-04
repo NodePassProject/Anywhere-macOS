@@ -81,7 +81,7 @@ struct ToolboxView: View {
         switch tool {
         case .diagnosis: ActivityMonitorView.windowID
         case .gateway: GatewayUtilityView.windowID
-        case .general, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
+        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
         }
     }
 
@@ -96,8 +96,8 @@ struct ToolboxView: View {
     @ViewBuilder
     private func sheet(for tool: Tool) -> some View {
         switch tool {
-        case .general:
-            GeneralView()
+        case .energy:
+            EnergyView()
         case .data:
             DataView()
         case .personalization:
@@ -133,6 +133,8 @@ struct ToolboxView: View {
             return coreStatus.iCloudSyncEnabled
                 ? ToolStatus(String(localized: "iCloud Sync On"), .on)
                 : ToolStatus(String(localized: "iCloud Sync Off"), .off)
+        case .energy:
+            return ToolStatus(coreStatus.powerMode.title, .neutral)
         case .tunnel:
             return ToolStatus(coreStatus.proxyMode.title, .neutral)
         case .mitm:
@@ -160,18 +162,19 @@ struct ToolboxView: View {
             return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
         case .about:
             return ToolStatus(Self.version, .neutral)
-        case .general, .personalization, .purify, .routing, .diagnosis:
+        case .personalization, .purify, .routing, .diagnosis:
             return nil
         }
     }
 
     private struct CoreStatus {
+        var powerMode = AWCore.getPowerMode()
         var iCloudSyncEnabled = AWCore.getICloudSyncEnabled()
         var proxyMode = AWCore.getProxyMode()
-        var allowInsecure = AWCore.getAllowInsecure()
-        var ssidProxyModeCount = AWCore.getSSIDProxyModes().count
         var gatewayDetectionEnabled = AWCore.getGatewayDetectionEnabled()
         var gatewayEnabled = AWCore.getGatewayModeEnabled()
+        var allowInsecure = AWCore.getAllowInsecure()
+        var ssidProxyModeCount = AWCore.getSSIDProxyModes().count
     }
 
     private static var version: String {

@@ -8,7 +8,7 @@
 import SwiftUI
 
 enum Tool: String, CaseIterable, Identifiable {
-    case general
+    case energy
     case data
     case personalization
     case tunnel
@@ -26,7 +26,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .general: String(localized: "General")
+        case .energy: String(localized: "Energy")
         case .data: String(localized: "Data")
         case .personalization: String(localized: "Personalization")
         case .tunnel: String(localized: "Tunnel")
@@ -44,7 +44,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var summary: String {
         switch self {
-        case .general: String(localized: "Manage your overall setup and preferences for Anywhere")
+        case .energy: String(localized: "Apply flexible power strategies")
         case .data: String(localized: "Manage your Anywhere data")
         case .personalization: String(localized: "Customize your Anywhere experience")
         case .tunnel: String(localized: "Configure how the tunnel operates")
@@ -62,7 +62,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .general: "gear"
+        case .energy: "bolt.fill"
         case .data: "cylinder.split.1x2.fill"
         case .personalization: "paintpalette.fill"
         case .tunnel: "hammer.fill"
@@ -80,7 +80,7 @@ enum Tool: String, CaseIterable, Identifiable {
 
     var tint: Color {
         switch self {
-        case .general: .gray
+        case .energy: .green
         case .data: .gray
         case .personalization: .pink
         case .tunnel: .gray
@@ -120,7 +120,7 @@ enum ToolSection: CaseIterable, Identifiable {
 
     var tools: [Tool] {
         switch self {
-        case .app: [.general, .data, .personalization]
+        case .app: [.energy, .data, .personalization]
         case .vpn: [.tunnel, .purify, .routing, .mitm, .modules, .gateway]
         case .security: [.trustedCertificates, .scenarioMode]
         case .more: [.diagnosis, .about]
