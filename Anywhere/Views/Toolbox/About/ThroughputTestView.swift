@@ -95,10 +95,10 @@ struct ThroughputTestView: View {
 
         if model.isRunning || model.result != nil {
             Section {
+                LabeledContent("Throughput") {
+                    Text(verbatim: throughput)
+                }
                 if let result = model.result {
-                    LabeledContent("Throughput") {
-                        Text(verbatim: throughput)
-                    }
                     if let packetLoss = result.packetLoss {
                         LabeledContent("Packet Loss") {
                             Text(packetLoss.formatted(.percent.precision(.fractionLength(2))))
@@ -108,14 +108,6 @@ struct ThroughputTestView: View {
                         LabeledContent("Packet Size") {
                             Text(Self.byteCount(packetSize))
                         }
-                    }
-                }
-                if model.isRunning {
-                    VStack {
-                        LabeledContent("Throughput") {
-                            Text(verbatim: throughput)
-                        }
-                        ProgressView(value: model.progress)
                     }
                 }
             }
