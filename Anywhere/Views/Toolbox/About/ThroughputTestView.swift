@@ -13,6 +13,7 @@ struct ThroughputTestView: View {
     @Environment(TunnelController.self) private var tunnel
 
     @State private var model = ThroughputTestModel()
+    @State private var failure: ThroughputTestModel.Failure?
 
     var body: some View {
         @Bindable var model = model
@@ -75,11 +76,20 @@ struct ThroughputTestView: View {
             .onDisappear {
                 model.stop()
             }
+            .onChange(of: model.failure) { _, failure in
+                self.failure = failure
+            }
+            .alert("Error", isPresented: Binding(
+                get: { failure != nil },
+                set: { if !$0 { failure = nil } }
+            ), presenting: failure) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { failure in
+                Text(Self.message(for: failure))
+            }
         } footer: {
             if !tunnel.isTunnelActive {
                 Text("Anywhere is not connected.")
-            } else if let failure = model.failure {
-                Text(Self.message(for: failure))
             }
         }
 
