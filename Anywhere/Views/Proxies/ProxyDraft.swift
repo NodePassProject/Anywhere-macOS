@@ -18,8 +18,8 @@ struct ProxyDraft {
     var nowhereKey = ""
     var nowhereNetwork: NowhereNetwork = .tcp
     var nowhereMorph = true
-    var nowhereGrade: NowhereMorphGrade = .full
-    var nowhereCipher: NowhereMorphCipher = .chacha
+    var nowhereGrade: NowhereMorphGrade = .default
+    var nowhereCipher: NowhereMorphCipher = .default
     var nowhereMorphPrelude: NowhereMorphPrelude = .fade
 
     var vlessUUID = ""
