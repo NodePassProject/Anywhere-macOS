@@ -13,7 +13,6 @@ import AnywhereData
 struct ImportProxyView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Operations.self) private var operations
-    @Environment(ConfigurationStore.self) private var configurationStore
 
     @State private var linkURL: String
     @State private var isLoading = false
@@ -119,8 +118,7 @@ struct ImportProxyView: View {
                     iconLight: result.iconLight,
                     iconDark: result.iconDark
                 )
-                operations.subscriptions.add(subscription, result: result)
-                if let first = configurationStore.configurations(for: subscription).first {
+                if let first = operations.subscriptions.add(subscription, result: result).first {
                     operations.selection.selectIfNone(first)
                 }
                 dismiss()

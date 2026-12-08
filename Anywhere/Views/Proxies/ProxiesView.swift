@@ -238,7 +238,6 @@ struct ProxiesView: View {
         .sheet(isPresented: $showingImportSheet) {
             ImportProxyView()
                 .environment(operations)
-                .environment(configurationStore)
         }
         .sheet(isPresented: $showingManualAddSheet) {
             ProxyEditorView { configuration in

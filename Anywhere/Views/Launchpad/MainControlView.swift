@@ -80,7 +80,6 @@ struct MainControlView: View {
         .sheet(isPresented: $showingAddSheet) {
             ImportProxyView()
                 .environment(operations)
-                .environment(configurationStore)
         }
     }
 }
