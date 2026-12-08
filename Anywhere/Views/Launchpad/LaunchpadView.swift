@@ -22,14 +22,18 @@ struct LaunchpadView: View {
     var body: some View {
         MainControlView(connectionEffectsEnabled: connectionEffectsEnabled)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) {
-                if let notice {
-                    ActivationNoticeBanner(notice: notice) {
-                        presentedNotice = notice
-                    }
-                    .padding([.horizontal, .bottom], 16)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            .overlay(alignment: .topLeading) {
+                StatusCapsule(
+                    text: activator.statusText(for: tunnelController.status),
+                    indicatorColor: tunnelController.rawStatus.indicatorColor,
+                    isTransitioning: tunnelController.rawStatus.isTransitioning,
+                    notice: notice,
+                    animatesChanges: connectionEffectsEnabled
+                ) {
+                    presentedNotice = notice
                 }
+                .padding(.leading, FloatingPageSwitcher.Metrics.edgeInset)
+                .padding(.top, 8)
             }
             .animation(.default, value: activator.state)
             .alert(
@@ -104,27 +108,61 @@ private struct ActivationNotice {
     let opensSystemSettings: Bool
 }
 
-private struct ActivationNoticeBanner: View {
-    let notice: ActivationNotice
+private struct StatusCapsule: View {
+    let text: String
+    let indicatorColor: Color
+    let isTransitioning: Bool
+    let notice: ActivationNotice?
+    let animatesChanges: Bool
     let showDetails: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 6) {
+        Group {
+            if notice != nil {
+                Button(action: showDetails) {
+                    label
+                }
+                .buttonStyle(.plain)
+                .glassEffect(glass.interactive(), in: .capsule)
+                .help("Details")
+            } else {
+                label
+                    .glassEffect(glass, in: .capsule)
+            }
+        }
+        .animation(animatesChanges ? Animation.snappy : nil, value: text)
+    }
+
+    private var label: some View {
+        HStack(spacing: 6) {
+            if let notice {
                 Image(systemName: notice.isCritical ? "xmark.circle.fill" : "exclamationmark.triangle.fill")
                     .foregroundStyle(notice.isCritical ? .red : .orange)
                 Text(notice.title)
-                    .font(.callout.weight(.medium))
                     .lineLimit(1)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.tertiary)
+            } else {
+                Image(systemName: "circle.fill")
+                    .font(.system(size: 6))
+                    .foregroundStyle(indicatorColor)
+                    .symbolEffect(.pulse, isActive: isTransitioning)
+                Text(text)
+                    .contentTransition(.interpolate)
             }
-            Button("Details", action: showDetails)
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .controlSize(.small)
         }
-        .padding(.leading, 14)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .contentShape(Capsule())
+    }
+
+    private var glass: Glass {
+        if #available(macOS 27.0, *) {
+            .regular
+        } else {
+            .clear
+        }
     }
 }

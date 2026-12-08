@@ -13,7 +13,6 @@ import AnywhereData
 struct MainControlView: View {
     @Environment(Operations.self) private var operations
     @Environment(TunnelController.self) private var tunnelController
-    @Environment(SystemExtensionActivator.self) private var activator
     @Environment(ConfigurationStore.self) private var configurationStore
 
     let connectionEffectsEnabled: Bool
@@ -41,33 +40,19 @@ struct MainControlView: View {
 
     var body: some View {
         MainControlLayout(idealSpacingRatio: 0.12, maxSpacing: 100, minSpacing: 20) {
-            VStack(spacing: 20) {
-                PowerButton(
-                    isConnected: isConnected,
-                    indicatorColor: tunnelController.rawStatus.indicatorColor,
-                    isDisabled: isPowerButtonDisabled,
-                    animatesChanges: connectionEffectsEnabled
-                ) {
-                    guard !isLoading else { return }
-                    if configurationStore.hasConfigurations {
-                        tunnelController.startError = nil
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
-                            operations.tunnel.toggle()
-                        }
-                    } else {
-                        showingAddSheet = true
+            PowerButton(
+                isConnected: isConnected,
+                isDisabled: isPowerButtonDisabled,
+                animatesChanges: connectionEffectsEnabled
+            ) {
+                guard !isLoading else { return }
+                if configurationStore.hasConfigurations {
+                    tunnelController.startError = nil
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                        operations.tunnel.toggle()
                     }
-                }
-
-                let status = tunnelController.status
-                HStack {
-                    if status.isTransitioning {
-                        ProgressView()
-                            .controlSize(.mini)
-                    }
-                    Text(activator.statusText(for: status))
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
+                } else {
+                    showingAddSheet = true
                 }
             }
 
@@ -128,7 +113,6 @@ private struct PowerButton: View {
     private static let circleDiameter: CGFloat = 140
 
     let isConnected: Bool
-    let indicatorColor: Color
     let isDisabled: Bool
     let animatesChanges: Bool
     let action: () -> Void
@@ -140,18 +124,10 @@ private struct PowerButton: View {
                     .fill(.clear)
                     .frame(width: Self.circleDiameter, height: Self.circleDiameter)
                     .glassEffect(glass, in: .circle)
-                ZStack {
-                    Image(systemName: "power")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 40)
-                    Image(systemName: "circle.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 5)
-                        .foregroundStyle(indicatorColor)
-                        .offset(y: 45)
-                }
+                Image(systemName: "power")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 40)
             }
             .contentShape(Circle())
         }
