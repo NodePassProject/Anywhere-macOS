@@ -22,18 +22,21 @@ struct LaunchpadView: View {
     var body: some View {
         MainControlView(connectionEffectsEnabled: connectionEffectsEnabled)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topLeading) {
-                StatusCapsule(
-                    text: activator.statusText(for: tunnelController.status),
-                    indicatorColor: tunnelController.rawStatus.indicatorColor,
-                    isTransitioning: tunnelController.rawStatus.isTransitioning,
-                    notice: notice,
-                    animatesChanges: connectionEffectsEnabled
-                ) {
-                    presentedNotice = notice
+            .overlay(alignment: .bottom) {
+                let statusText = activator.statusText(for: tunnelController.status)
+                HStack(spacing: 8) {
+                    StatusCapsule(
+                        text: statusText,
+                        indicatorColor: tunnelController.rawStatus.indicatorColor,
+                        isTransitioning: tunnelController.rawStatus.isTransitioning,
+                        notice: notice
+                    ) {
+                        presentedNotice = notice
+                    }
+                    ModeMenu()
                 }
-                .padding(.leading, FloatingPageSwitcher.Metrics.edgeInset)
-                .padding(.top, 8)
+                .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: statusText)
+                .padding(.bottom, FloatingPageSwitcher.Metrics.edgeInset)
             }
             .animation(.default, value: activator.state)
             .alert(
@@ -113,24 +116,20 @@ private struct StatusCapsule: View {
     let indicatorColor: Color
     let isTransitioning: Bool
     let notice: ActivationNotice?
-    let animatesChanges: Bool
     let showDetails: () -> Void
 
     var body: some View {
-        Group {
-            if notice != nil {
-                Button(action: showDetails) {
-                    label
-                }
-                .buttonStyle(.plain)
-                .glassEffect(glass.interactive(), in: .capsule)
-                .help("Details")
-            } else {
+        if notice != nil {
+            Button(action: showDetails) {
                 label
-                    .glassEffect(glass, in: .capsule)
             }
+            .buttonStyle(.plain)
+            .glassEffect(glass.interactive(), in: .capsule)
+            .help("Details")
+        } else {
+            label
+                .glassEffect(glass, in: .capsule)
         }
-        .animation(animatesChanges ? Animation.snappy : nil, value: text)
     }
 
     private var label: some View {
@@ -156,6 +155,46 @@ private struct StatusCapsule: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .contentShape(Capsule())
+    }
+
+    private var glass: Glass {
+        if #available(macOS 27.0, *) {
+            .regular
+        } else {
+            .clear
+        }
+    }
+}
+
+private struct ModeMenu: View {
+    @Environment(AppSettings.self) private var settings
+
+    private static let diameter: CGFloat = 26
+
+    var body: some View {
+        @Bindable var settings = settings
+        Menu {
+            Picker("Mode", selection: $settings.proxyMode) {
+                ForEach(ProxyMode.allCases, id: \.self) { mode in
+                    Label(mode.title, systemImage: mode.symbol).tag(mode)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Image(systemName: settings.proxyMode.symbol)
+                .font(.subheadline.weight(.semibold))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: Self.diameter, height: Self.diameter)
+                .contentShape(Circle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .glassEffect(glass.interactive(), in: .circle)
+        .help("Mode")
+        .accessibilityLabel("Mode")
+        .accessibilityValue(settings.proxyMode.title)
     }
 
     private var glass: Glass {
