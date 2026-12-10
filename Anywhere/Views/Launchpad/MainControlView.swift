@@ -14,8 +14,11 @@ struct MainControlView: View {
     @Environment(Operations.self) private var operations
     @Environment(TunnelController.self) private var tunnelController
     @Environment(ConfigurationStore.self) private var configurationStore
+    @Environment(SystemExtensionActivator.self) private var activator
 
     let connectionEffectsEnabled: Bool
+    let notice: ActivationNotice?
+    let showNoticeDetails: () -> Void
 
     @State private var showingAddSheet = false
 
@@ -39,21 +42,30 @@ struct MainControlView: View {
     }
 
     var body: some View {
-        MainControlLayout(idealSpacingRatio: 0.15, maxSpacing: 120, minSpacing: 20) {
-            PowerButton(
-                isConnected: isConnected,
-                isDisabled: isPowerButtonDisabled,
-                animatesChanges: connectionEffectsEnabled
-            ) {
-                guard !isLoading else { return }
-                if configurationStore.hasConfigurations {
-                    tunnelController.startError = nil
-                    withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
-                        operations.tunnel.toggle()
+        MainControlLayout(idealSpacingRatio: 0.12, maxSpacing: 100, minSpacing: 20) {
+            VStack(spacing: 20) {
+                PowerButton(
+                    isConnected: isConnected,
+                    isDisabled: isPowerButtonDisabled,
+                    animatesChanges: connectionEffectsEnabled
+                ) {
+                    guard !isLoading else { return }
+                    if configurationStore.hasConfigurations {
+                        tunnelController.startError = nil
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                            operations.tunnel.toggle()
+                        }
+                    } else {
+                        showingAddSheet = true
                     }
-                } else {
-                    showingAddSheet = true
                 }
+
+                StatusLine(
+                    text: activator.statusText(for: tunnelController.status),
+                    isTransitioning: isTransitioning,
+                    notice: notice,
+                    showDetails: showNoticeDetails
+                )
             }
 
             ConfigurationCapsule(showingAddSheet: $showingAddSheet)
@@ -123,11 +135,12 @@ private struct PowerButton: View {
                 Circle()
                     .fill(.clear)
                     .frame(width: Self.circleDiameter, height: Self.circleDiameter)
-                    .glassEffect(glass, in: .circle)
+                    .glassEffect(isConnected ? glass.tint(.white).interactive() : glass.interactive(), in: .circle)
                 Image(systemName: "power")
                     .resizable()
                     .scaledToFit()
                     .frame(height: 40)
+                    .foregroundStyle(isConnected ? Color.accentColor : Color.primary)
             }
             .contentShape(Circle())
         }
@@ -142,6 +155,46 @@ private struct PowerButton: View {
             .regular
         } else {
             .clear
+        }
+    }
+}
+
+// MARK: - Status Line
+
+private struct StatusLine: View {
+    let text: String
+    let isTransitioning: Bool
+    let notice: ActivationNotice?
+    let showDetails: () -> Void
+
+    var body: some View {
+        if let notice {
+            Button(action: showDetails) {
+                HStack(spacing: 6) {
+                    Image(systemName: notice.isCritical ? "xmark.circle.fill" : "exclamationmark.triangle.fill")
+                        .foregroundStyle(notice.isCritical ? .red : .orange)
+                    Text(notice.title)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.tertiary)
+                }
+                .font(.headline)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Details")
+        } else {
+            HStack {
+                if isTransitioning {
+                    ProgressView()
+                        .controlSize(.mini)
+                }
+                Text(text)
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -169,7 +222,7 @@ private struct ConfigurationCapsule: View {
         Button {
             openWindow(id: ProxiesView.windowID)
         } label: {
-            ProminentCapsule {
+            ProminentGlassCapsule {
                 HStack {
                     HStack {
                         Image("anywhere.fill")
@@ -193,7 +246,7 @@ private struct ConfigurationCapsule: View {
         Button {
             showingAddSheet = true
         } label: {
-            ProminentCapsule {
+            ProminentGlassCapsule {
                 HStack(spacing: 12) {
                     Image(systemName: "plus.circle.fill")
                         .font(.title2)
@@ -211,7 +264,7 @@ private struct ConfigurationCapsule: View {
     }
 
     private var loadingCapsule: some View {
-        ProminentCapsule {
+        ProminentGlassCapsule {
             HStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.small)
@@ -224,7 +277,7 @@ private struct ConfigurationCapsule: View {
     }
 }
 
-private struct ProminentCapsule<Content: View>: View {
+private struct ProminentGlassCapsule<Content: View>: View {
     private let content: Content
 
     init(@ViewBuilder content: () -> Content) {
