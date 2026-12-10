@@ -17,8 +17,8 @@ enum Tool: String, CaseIterable, Identifiable {
     case mitm
     case modules
     case gateway
-    case trustedCertificates
-    case scenarioMode
+    case certificates
+    case scenes
     case diagnosis
     case about
 
@@ -35,8 +35,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .mitm: String(localized: "MITM")
         case .modules: String(localized: "Modules")
         case .gateway: String(localized: "Gateway")
-        case .trustedCertificates: String(localized: "Trusted Certificates")
-        case .scenarioMode: String(localized: "Scenario Mode")
+        case .certificates: String(localized: "Certificates")
+        case .scenes: String(localized: "Scenes")
         case .diagnosis: String(localized: "Diagnosis")
         case .about: String(localized: "About")
         }
@@ -53,8 +53,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .mitm: String(localized: "Rewrite requests and responses in real time")
         case .modules: String(localized: "Extend Anywhere with versatile modules")
         case .gateway: String(localized: "Route other devices through this Mac")
-        case .trustedCertificates: String(localized: "Manage the certificates you trust")
-        case .scenarioMode: String(localized: "Choose a mode for each network")
+        case .certificates: String(localized: "Manage the certificates you trust")
+        case .scenes: String(localized: "Choose a mode for each network")
         case .diagnosis: String(localized: "Monitor and troubleshoot your connections")
         case .about: String(localized: "Learn more about Anywhere")
         }
@@ -71,8 +71,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .mitm: "key.horizontal.fill"
         case .modules: "shippingbox.fill"
         case .gateway: "wifi"
-        case .trustedCertificates: "checkmark.seal.fill"
-        case .scenarioMode: "network"
+        case .certificates: "checkmark.seal.fill"
+        case .scenes: "network"
         case .diagnosis: "stethoscope"
         case .about: "info.circle.fill"
         }
@@ -89,8 +89,8 @@ enum Tool: String, CaseIterable, Identifiable {
         case .mitm: .teal
         case .modules: .orange
         case .gateway: .blue
-        case .trustedCertificates: .green
-        case .scenarioMode: .blue
+        case .certificates: .green
+        case .scenes: .blue
         case .diagnosis: .blue
         case .about: .gray
         }
@@ -122,7 +122,7 @@ enum ToolSection: CaseIterable, Identifiable {
         switch self {
         case .app: [.energy, .data, .personalization]
         case .vpn: [.tunnel, .purify, .routing, .mitm, .modules, .gateway]
-        case .security: [.trustedCertificates, .scenarioMode]
+        case .security: [.certificates, .scenes]
         case .more: [.diagnosis, .about]
         }
     }

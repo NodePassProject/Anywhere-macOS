@@ -81,7 +81,7 @@ struct ToolboxView: View {
         switch tool {
         case .diagnosis: ActivityMonitorView.windowID
         case .gateway: GatewayUtilityView.windowID
-        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .trustedCertificates, .scenarioMode, .about: nil
+        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .certificates, .scenes, .about: nil
         }
     }
 
@@ -112,12 +112,12 @@ struct ToolboxView: View {
             MITMView()
         case .modules:
             ModulesView()
-        case .trustedCertificates:
-            TrustedCertificatesView()
+        case .certificates:
+            CertificatesView()
                 .environment(operations)
                 .environment(certificateStore)
-        case .scenarioMode:
-            ScenarioModeView()
+        case .scenes:
+            ScenesView()
         case .about:
             AboutView()
         case .diagnosis, .gateway:
@@ -149,11 +149,11 @@ struct ToolboxView: View {
             return coreStatus.gatewayEnabled
                 ? ToolStatus(String(localized: "On"), .on)
                 : ToolStatus(String(localized: "Off"), .off)
-        case .trustedCertificates:
+        case .certificates:
             if coreStatus.allowInsecure { return ToolStatus(String(localized: "Allow Insecure On"), .warning) }
             let count = certificateStore.fingerprints.count
             return count > 0 ? ToolStatus(String(localized: "\(count) certificate(s)"), .neutral) : nil
-        case .scenarioMode:
+        case .scenes:
             let count = coreStatus.ssidProxyModeCount
             guard count > 0 else {
                 return coreStatus.gatewayDetectionEnabled ? ToolStatus(String(localized: "On"), .on) : nil

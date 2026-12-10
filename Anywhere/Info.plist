@@ -116,7 +116,7 @@
 		</dict>
 	</array>
 	<key>NSLocationUsageDescription</key>
-	<string>Anywhere reads the name of the Wi-Fi network you are connected to, so it can apply your Scenario Mode settings.</string>
+	<string>Anywhere reads the name of the Wi-Fi network you are connected to, so it can apply your Scenes settings.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

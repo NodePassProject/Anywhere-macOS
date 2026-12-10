@@ -1,5 +1,5 @@
 //
-//  TrustedCertificatesView.swift
+//  CertificatesView.swift
 //  Anywhere
 //
 //  Created by NodePassProject on 11/12/26.
@@ -14,7 +14,7 @@ private struct FingerprintDraft: Identifiable, Equatable {
     var value: String
 }
 
-struct TrustedCertificatesView: View {
+struct CertificatesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Operations.self) private var operations
     @Environment(CertificateStore.self) private var certificateStore
@@ -46,6 +46,8 @@ struct TrustedCertificatesView: View {
                     FingerprintDraft(value: "")
                 }
                 .font(.system(size: 12, design: .monospaced))
+            } header: {
+                Text("Trusted Certificates")
             }
         }
         .formStyle(.grouped)

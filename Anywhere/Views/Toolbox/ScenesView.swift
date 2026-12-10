@@ -1,5 +1,5 @@
 //
-//  ScenarioModeView.swift
+//  ScenesView.swift
 //  Anywhere
 //
 //  Created by NodePassProject on 11/13/26.
@@ -15,7 +15,7 @@ private struct SSIDProxyModeDraft: Identifiable, Equatable {
     var proxyMode: ProxyMode
 }
 
-struct ScenarioModeView: View {
+struct ScenesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
 
