@@ -135,8 +135,6 @@ struct ToolboxView: View {
                 : ToolStatus(String(localized: "iCloud Sync Off"), .off)
         case .energy:
             return ToolStatus(coreStatus.powerMode.title, .neutral)
-        case .tunnel:
-            return ToolStatus(coreStatus.proxyMode.title, .neutral)
         case .mitm:
             guard mitmRuleSetStore.isEnabled else { return ToolStatus(String(localized: "Off"), .off) }
             let count = mitmRuleSetStore.ruleSets.count
@@ -154,15 +152,13 @@ struct ToolboxView: View {
             let count = certificateStore.fingerprints.count
             return count > 0 ? ToolStatus(String(localized: "\(count) certificate(s)"), .neutral) : nil
         case .scenes:
-            let count = coreStatus.ssidProxyModeCount
-            guard count > 0 else {
-                return coreStatus.gatewayDetectionEnabled ? ToolStatus(String(localized: "On"), .on) : nil
+            if coreStatus.ssidProxyModeCount > 0 && !wifiNetworkMonitor.isAccessGranted {
+                return ToolStatus(String(localized: "Permission Required"), .attention)
             }
-            guard wifiNetworkMonitor.isAccessGranted else { return ToolStatus(String(localized: "Permission Required"), .attention) }
-            return ToolStatus(String(localized: "\(count) network(s)"), .neutral)
+            return ToolStatus(coreStatus.proxyMode.title, .neutral)
         case .about:
             return ToolStatus(Self.version, .neutral)
-        case .personalization, .purify, .routing, .diagnosis:
+        case .personalization, .tunnel, .purify, .routing, .diagnosis:
             return nil
         }
     }
@@ -171,7 +167,6 @@ struct ToolboxView: View {
         var powerMode = AWCore.getPowerMode()
         var iCloudSyncEnabled = AWCore.getICloudSyncEnabled()
         var proxyMode = AWCore.getProxyMode()
-        var gatewayDetectionEnabled = AWCore.getGatewayDetectionEnabled()
         var gatewayEnabled = AWCore.getGatewayModeEnabled()
         var allowInsecure = AWCore.getAllowInsecure()
         var ssidProxyModeCount = AWCore.getSSIDProxyModes().count

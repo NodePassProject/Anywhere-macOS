@@ -19,6 +19,7 @@ struct LaunchpadView: View {
 
     @State private var connectionEffectsEnabled = false
     @State private var presentedNotice: ActivationNotice?
+    @State private var showingScenes = false
 
     var body: some View {
         MainControlView(connectionEffectsEnabled: connectionEffectsEnabled)
@@ -35,8 +36,10 @@ struct LaunchpadView: View {
                         presentedNotice = notice
                     }
                     if let mode = connectionStats.proxyMode {
-                        ModeIndicator(mode: mode)
-                            .transition(.scale.combined(with: .opacity))
+                        ModeIndicator(mode: mode) {
+                            showingScenes = true
+                        }
+                        .transition(.scale.combined(with: .opacity))
                     }
                 }
                 .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: statusText)
@@ -44,6 +47,9 @@ struct LaunchpadView: View {
                 .padding(.bottom, FloatingPageSwitcher.Metrics.edgeInset)
             }
             .animation(.default, value: activator.state)
+            .sheet(isPresented: $showingScenes) {
+                ScenesView()
+            }
             .alert(
                 presentedNotice.map { Text($0.title) } ?? Text(verbatim: ""),
                 isPresented: Binding(
@@ -173,19 +179,23 @@ private struct StatusCapsule: View {
 
 private struct ModeIndicator: View {
     let mode: ProxyMode
+    let action: () -> Void
 
     private static let diameter: CGFloat = 26
 
     var body: some View {
-        Image(systemName: mode.symbol)
-            .font(.subheadline.weight(.semibold))
-            .contentTransition(.symbolEffect(.replace))
-            .frame(width: Self.diameter, height: Self.diameter)
-            .glassEffect(glass, in: .circle)
-            .help(mode.title)
-            .accessibilityElement()
-            .accessibilityLabel("Mode")
-            .accessibilityValue(mode.title)
+        Button(action: action) {
+            Image(systemName: mode.symbol)
+                .font(.subheadline.weight(.semibold))
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: Self.diameter, height: Self.diameter)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .glassEffect(glass.interactive(), in: .circle)
+        .help(mode.title)
+        .accessibilityLabel("Mode")
+        .accessibilityValue(mode.title)
     }
 
     private var glass: Glass {

@@ -19,18 +19,33 @@ struct ScenesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
 
+    @State private var proxyModeDraft = AWCore.getProxyMode()
     @State private var ssidDrafts: [SSIDProxyModeDraft] = []
     @State private var gatewayDetectionEnabled = false
 
     var body: some View {
         Form {
             Section {
+                Picker(selection: $proxyModeDraft) {
+                    ForEach(ProxyMode.allCases, id: \.self) { mode in
+                        Label(mode.title, systemImage: mode.symbol).tag(mode)
+                    }
+                } label: {
+                    TextWithColorfulIcon(title: "Mode", systemName: "gearshape.2.fill", foregroundStyle: .white, backgroundStyle: Color.purple.gradient)
+                }
+            } footer: {
+                if let summary = proxyModeDraft.summary {
+                    Text(summary)
+                }
+            }
+
+            Section {
                 DraftTable($ssidDrafts, value: \.ssid, prompt: "SSID", emptyText: "No SSIDs") {
                     SSIDProxyModeDraft(ssid: "", proxyMode: .direct)
                 } accessory: { $draft in
                     Picker("Mode", selection: $draft.proxyMode) {
                         ForEach(ProxyMode.allCases, id: \.self) { mode in
-                            Text(mode.title).tag(mode)
+                            Label(mode.title, systemImage: mode.symbol).tag(mode)
                         }
                     }
                     .labelsHidden()
@@ -91,6 +106,10 @@ struct ScenesView: View {
             return SSIDProxyMode(ssid: trimmed, proxyMode: draft.proxyMode)
         }
         var changed = false
+        if proxyModeDraft != AWCore.getProxyMode() {
+            AWCore.setProxyMode(proxyModeDraft)
+            changed = true
+        }
         if ssidProxyModes != AWCore.getSSIDProxyModes() {
             AWCore.setSSIDProxyModes(ssidProxyModes)
             changed = true

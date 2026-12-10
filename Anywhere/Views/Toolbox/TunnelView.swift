@@ -117,7 +117,6 @@ private struct HostMappingDraft: Identifiable, Equatable {
 }
 
 private enum TunnelPane: CaseIterable, Identifiable {
-    case general
     case scope
     case syntheticAddressing
     case dns
@@ -126,7 +125,6 @@ private enum TunnelPane: CaseIterable, Identifiable {
 
     var title: String.LocalizationValue {
         switch self {
-        case .general: "Tunnel"
         case .scope: "Tunnel Scope"
         case .syntheticAddressing: "Synthetic Addressing"
         case .dns: "DNS"
@@ -135,7 +133,6 @@ private enum TunnelPane: CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .general: "hammer.fill"
         case .scope: "scope"
         case .syntheticAddressing: "envelope.front"
         case .dns: "rectangle.and.text.magnifyingglass"
@@ -143,10 +140,7 @@ private enum TunnelPane: CaseIterable, Identifiable {
     }
 
     var tint: Color {
-        switch self {
-        case .general: .gray
-        case .scope, .syntheticAddressing, .dns: .blue
-        }
+        .blue
     }
 }
 
@@ -154,9 +148,8 @@ struct TunnelView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Operations.self) private var operations
 
-    @State private var selectedPane = TunnelPane.general
+    @State private var selectedPane = TunnelPane.scope
 
-    @State private var proxyModeDraft = AWCore.getProxyMode()
     @State private var scopeDraft = TunnelScopeDraft()
     @State private var includedRouteDrafts: [RouteDraft] = []
     @State private var excludedRouteDrafts: [RouteDraft] = []
@@ -176,8 +169,6 @@ struct TunnelView: View {
         } detail: {
             Form {
                 switch selectedPane {
-                case .general:
-                    generalSections
                 case .scope:
                     scopeSections
                 case .syntheticAddressing:
@@ -226,22 +217,6 @@ struct TunnelView: View {
                 showingGatewayModeConflictAlert = true
             } else {
                 scopeDraft.includeAllNetworks = enabled
-            }
-        }
-    }
-
-    private var generalSections: some View {
-        Section {
-            Picker(selection: $proxyModeDraft) {
-                ForEach(ProxyMode.allCases, id: \.self) { mode in
-                    Text(mode.title).tag(mode)
-                }
-            } label: {
-                TextWithColorfulIcon(title: "Mode", systemName: "gearshape.2.fill", foregroundStyle: .white, backgroundStyle: Color.purple.gradient)
-            }
-        } footer: {
-            if let summary = proxyModeDraft.summary {
-                Text(summary)
             }
         }
     }
@@ -387,10 +362,6 @@ struct TunnelView: View {
         let suffixes = Self.values(suffixDrafts.map(\.value))
 
         var settingsChanged = false
-        if proxyModeDraft != AWCore.getProxyMode() {
-            AWCore.setProxyMode(proxyModeDraft)
-            settingsChanged = true
-        }
         if includedRoutes != AWCore.getTunnelIncludedRoutes() {
             AWCore.setTunnelIncludedRoutes(includedRoutes)
             settingsChanged = true
