@@ -6,8 +6,8 @@
 //
 
 import Foundation
-import NetworkExtension
 import Observation
+import NetworkExtension
 import WidgetKit
 import AnywhereCore
 import AnywhereData

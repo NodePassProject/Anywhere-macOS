@@ -13,6 +13,7 @@ import AnywhereData
 
 struct LaunchpadView: View {
     @Environment(TunnelController.self) private var tunnelController
+    @Environment(ConnectionStats.self) private var connectionStats
     @Environment(SystemExtensionActivator.self) private var activator
     @Environment(\.openWindow) private var openWindow
 
@@ -33,9 +34,13 @@ struct LaunchpadView: View {
                     ) {
                         presentedNotice = notice
                     }
-                    ModeMenu()
+                    if let mode = connectionStats.proxyMode {
+                        ModeIndicator(mode: mode)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                 }
                 .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: statusText)
+                .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: connectionStats.proxyMode)
                 .padding(.bottom, FloatingPageSwitcher.Metrics.edgeInset)
             }
             .animation(.default, value: activator.state)
@@ -166,35 +171,21 @@ private struct StatusCapsule: View {
     }
 }
 
-private struct ModeMenu: View {
-    @Environment(AppSettings.self) private var settings
+private struct ModeIndicator: View {
+    let mode: ProxyMode
 
     private static let diameter: CGFloat = 26
 
     var body: some View {
-        @Bindable var settings = settings
-        Menu {
-            Picker("Mode", selection: $settings.proxyMode) {
-                ForEach(ProxyMode.allCases, id: \.self) { mode in
-                    Label(mode.title, systemImage: mode.symbol).tag(mode)
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            Image(systemName: settings.proxyMode.symbol)
-                .font(.subheadline.weight(.semibold))
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: Self.diameter, height: Self.diameter)
-                .contentShape(Circle())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .glassEffect(glass.interactive(), in: .circle)
-        .help("Mode")
-        .accessibilityLabel("Mode")
-        .accessibilityValue(settings.proxyMode.title)
+        Image(systemName: mode.symbol)
+            .font(.subheadline.weight(.semibold))
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: Self.diameter, height: Self.diameter)
+            .glassEffect(glass, in: .circle)
+            .help(mode.title)
+            .accessibilityElement()
+            .accessibilityLabel("Mode")
+            .accessibilityValue(mode.title)
     }
 
     private var glass: Glass {
