@@ -12,6 +12,7 @@ import AnywhereData
 struct ContentView: View {
     @Environment(DeepLinkManager.self) private var deepLinkManager
 
+    @State private var showingOnboarding = !AWCore.getOnboardingCompleted()
     @State private var deepLinkSheet: DeepLinkSheet?
     @State private var selectedPage = UserDefaults.standard.string(forKey: "initialPage").flatMap(Page.init(rawValue:)) ?? .launchpad
 
@@ -32,6 +33,9 @@ struct ContentView: View {
         }
         .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .frame(minWidth: 720, minHeight: 480)
+        .sheet(isPresented: $showingOnboarding) {
+            OnboardingView()
+        }
         .sheet(item: $deepLinkSheet) { sheet in
             switch sheet {
             case .proxy(let link):
@@ -43,6 +47,7 @@ struct ContentView: View {
             }
         }
         .onOpenURL { url in
+            guard !showingOnboarding else { return }
             deepLinkManager.handle(url: url)
         }
         .onChange(of: deepLinkManager.url, initial: true) { _, link in
