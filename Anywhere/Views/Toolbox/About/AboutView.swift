@@ -11,7 +11,6 @@ import AnywhereData
 
 private enum AboutPane: CaseIterable, Identifiable {
     case about
-    case throughputTest
     case acknowledgements
 
     var id: Self { self }
@@ -19,7 +18,6 @@ private enum AboutPane: CaseIterable, Identifiable {
     var title: String.LocalizationValue {
         switch self {
         case .about: "About"
-        case .throughputTest: "Throughput Test"
         case .acknowledgements: "Acknowledgements"
         }
     }
@@ -27,15 +25,7 @@ private enum AboutPane: CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .about: "info.circle.fill"
-        case .throughputTest: "speedometer"
         case .acknowledgements: "doc.text.fill"
-        }
-    }
-    
-    var tint: Color {
-        switch self {
-        case .about, .acknowledgements: .gray
-        case .throughputTest: .blue
         }
     }
 }
@@ -51,7 +41,7 @@ struct AboutView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: .constant(.all)) {
             List(AboutPane.allCases, selection: $selectedPane) { pane in
-                TextWithColorfulIcon(title: pane.title, systemName: pane.symbol, foregroundStyle: .white, backgroundStyle: pane.tint.gradient)
+                TextWithColorfulIcon(title: pane.title, systemName: pane.symbol, foregroundStyle: .white, backgroundStyle: Color.gray.gradient)
             }
             .sheetSplitViewSidebarWidth()
             .toolbar(removing: .sidebarToggle)
@@ -60,8 +50,6 @@ struct AboutView: View {
                 switch selectedPane {
                 case .about:
                     aboutSections
-                case .throughputTest:
-                    ThroughputTestView()
                 case .acknowledgements:
                     AcknowledgementsView()
                 }

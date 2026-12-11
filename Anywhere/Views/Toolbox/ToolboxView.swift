@@ -79,9 +79,8 @@ struct ToolboxView: View {
 
     private static func windowID(for tool: Tool) -> String? {
         switch tool {
-        case .diagnosis: ActivityMonitorView.windowID
         case .gateway: GatewayUtilityView.windowID
-        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .certificates, .scenes, .about: nil
+        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .certificates, .scenes, .diagnosis, .about: nil
         }
     }
 
@@ -118,9 +117,11 @@ struct ToolboxView: View {
                 .environment(certificateStore)
         case .scenes:
             ScenesView()
+        case .diagnosis:
+            DiagnosisView()
         case .about:
             AboutView()
-        case .diagnosis, .gateway:
+        case .gateway:
             EmptyView()
         }
     }
