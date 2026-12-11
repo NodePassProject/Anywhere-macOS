@@ -39,6 +39,8 @@ struct ActivityMonitorView: View {
     @State private var focus: [RequestFocus] = []
     @State private var requestSortOrder = [KeyPathComparator(\RequestRow.timestamp, order: .reverse)]
     @State private var logSortOrder = [KeyPathComparator(\LogRow.timestamp, order: .reverse)]
+    
+    @State private var showsLogDetails = false
 
     var body: some View {
         content
@@ -61,6 +63,14 @@ struct ActivityMonitorView: View {
                     Button("Clear", systemImage: "trash", action: clear)
                         .help("Clear")
                         .disabled(isEmpty)
+                }
+                if tab == .logs {
+                    ToolbarItem {
+                        Button("Details", systemImage: "sidebar.trailing") {
+                            showsLogDetails.toggle()
+                        }
+                        .help("Details")
+                    }
                 }
             }
             .task {
@@ -91,7 +101,8 @@ struct ActivityMonitorView: View {
                 searchText: searchText,
                 focusedIDs: focusedIDs,
                 requestIDs: Set(model.requests.map(\.id)),
-                sortOrder: $logSortOrder
+                sortOrder: $logSortOrder,
+                showsDetails: $showsLogDetails
             ) { ids in
                 show(ids, in: .requests)
             }

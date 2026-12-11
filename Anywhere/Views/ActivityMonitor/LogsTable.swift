@@ -16,6 +16,9 @@ nonisolated struct LogRow: Identifiable, Sendable {
     let scope: String
     let subject: String
     let message: String
+    let headline: String
+    let stack: [TracedError.Frame]
+    let report: String
     let requestID: UUID?
 
     var severity: Int {
@@ -33,6 +36,7 @@ struct LogsTable: View {
     let focusedIDs: Set<UUID>
     let requestIDs: Set<UUID>
     @Binding var sortOrder: [KeyPathComparator<LogRow>]
+    @Binding var showsDetails: Bool
     let showRequests: (Set<UUID>) -> Void
 
     @State private var selection = Set<LogRow.ID>()
@@ -92,15 +96,21 @@ struct LogsTable: View {
                 }
                 .disabled(requests.isDisjoint(with: requestIDs))
             }
+        } primaryAction: { _ in
+            showsDetails = true
         }
         .onCopyCommand {
             selection.isEmpty ? [] : [NSItemProvider(object: text(for: selection, in: rows) as NSString)]
+        }
+        .inspector(isPresented: $showsDetails) {
+            LogInspector(row: selection.count == 1 ? rows.first { selection.contains($0.id) } : nil)
+                .inspectorColumnWidth(min: 220, ideal: 280, max: 440)
         }
     }
 
     private var rows: [LogRow] {
         var rows = logs.reversed().map {
-            LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, scope: $0.scope, subject: $0.subject, message: $0.message, requestID: $0.requestID)
+            LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, scope: $0.scope, subject: $0.subject, message: $0.message, headline: $0.headline, stack: $0.stack, report: $0.report, requestID: $0.requestID)
         }
         if !focusedIDs.isEmpty {
             rows.removeAll { row in
@@ -129,11 +139,11 @@ private extension LogRow {
         case .warning: "WARN"
         case .error: "ERROR"
         }
-        return "\(time) [\(level)] \(LogEvent.line(scope: scope, subject: subject, message: message, cause: nil))"
+        return "\(time) [\(level)] \(report)"
     }
 }
 
-private extension TunnelLogLevel {
+extension TunnelLogLevel {
     var title: String {
         switch self {
         case .info: String(localized: "Info")

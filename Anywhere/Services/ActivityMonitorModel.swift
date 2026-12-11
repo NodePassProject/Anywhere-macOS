@@ -45,6 +45,9 @@ final class ActivityMonitorModel {
         let scope: String
         let subject: String
         let message: String
+        let headline: String
+        let stack: [TracedError.Frame]
+        let report: String
         let requestID: UUID?
     }
 
@@ -144,6 +147,9 @@ final class ActivityMonitorModel {
                     scope: entry.scope ?? "",
                     subject: entry.subject ?? "",
                     message: LogEvent.line(scope: nil, subject: nil, message: entry.message, cause: entry.cause),
+                    headline: entry.headline,
+                    stack: entry.stack,
+                    report: entry.report,
                     requestID: entry.requestID
                 )
             }
