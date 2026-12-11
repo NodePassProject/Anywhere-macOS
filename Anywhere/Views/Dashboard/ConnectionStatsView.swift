@@ -7,7 +7,6 @@
 
 import SwiftUI
 import Charts
-import Network
 import AnywhereCore
 import AnywhereData
 
@@ -15,7 +14,6 @@ struct ConnectionStatsView: View {
     @Environment(ConnectionStats.self) private var connectionStats
     @Environment(ConfigurationStore.self) private var configStore
     @Environment(ChainStore.self) private var chainStore
-    @Environment(AppSettings.self) private var settings
 
     private static let tcpConnectionCeiling = Double(TunnelLimits.tcpMaxConnections)
     private static let udpConnectionCeiling = Double(TunnelLimits.udpMaxFlows)
@@ -56,8 +54,6 @@ struct ConnectionStatsView: View {
     // MARK: - Card layout
 
     private enum StatUnit: Hashable {
-        case mode
-        case interface
         case upload
         case download
         case route
@@ -77,7 +73,7 @@ struct ConnectionStatsView: View {
     }
 
     private func rows(availableWidth: CGFloat) -> [[StatUnit]] {
-        let units: [StatUnit] = [.mode, .interface, .upload, .download, .route, .tcp, .udp, .memory, .sleepWake, .dial, .handshake]
+        let units: [StatUnit] = [.upload, .download, .route, .tcp, .udp, .memory, .sleepWake, .dial, .handshake]
         return Self.packRows(units, columns: Self.columnCount(for: availableWidth))
     }
     
@@ -122,17 +118,6 @@ struct ConnectionStatsView: View {
     @ViewBuilder
     private func card(for unit: StatUnit) -> some View {
         switch unit {
-        case .mode:
-            StatCard("Mode", systemImage: "gearshape.2") {
-                StatValue(connectionStats.proxyMode?.title ?? "—")
-                Spacer()
-                StatDetailRow(
-                    label: "Default",
-                    value: settings.proxyMode.title
-                )
-            }
-        case .interface:
-            InterfaceCard()
         case .upload:
             StatCard("Upload", systemImage: "arrow.up") {
                 StatValue(Formatting.formatBytes(connectionStats.bytesOut))
@@ -415,61 +400,6 @@ private struct LegendRow: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
-        }
-    }
-}
-
-// MARK: - Interface
-
-private enum PrimaryInterface: Equatable {
-    case wifi(ssid: String?)
-    case wired
-
-    init?(path: Network.NWPath, ssid: @autoclosure () -> String?) {
-        let type = path.availableInterfaces.first { $0.type != .other && $0.type != .loopback }?.type
-        switch type {
-        case .wifi: self = .wifi(ssid: ssid())
-        case .wiredEthernet: self = .wired
-        default: return nil
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .wifi: String(localized: "Wi-Fi")
-        case .wired: String(localized: "Ethernet")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .wifi: "wifi"
-        case .wired: "cable.connector"
-        }
-    }
-}
-
-private struct InterfaceCard: View {
-    @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
-
-    @State private var interface: PrimaryInterface?
-
-    var body: some View {
-        StatCard("Interface", systemImage: interface?.symbol ?? "network") {
-            StatValue(interface?.title ?? "—")
-            if case .wifi(let ssid) = interface {
-                Spacer()
-                Text(ssid ?? String(localized: "SSID Unavailable"))
-                    .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-        }
-        .task {
-            for await path in NWPathMonitor() {
-                interface = PrimaryInterface(path: path, ssid: wifiNetworkMonitor.currentSSID)
-            }
         }
     }
 }

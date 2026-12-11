@@ -15,6 +15,7 @@ struct MainControlView: View {
     @Environment(TunnelController.self) private var tunnelController
     @Environment(ConfigurationStore.self) private var configurationStore
     @Environment(SystemExtensionActivator.self) private var activator
+    @Environment(ConnectionStats.self) private var connectionStats
 
     let connectionEffectsEnabled: Bool
     let notice: ActivationNotice?
@@ -63,9 +64,11 @@ struct MainControlView: View {
                 StatusLine(
                     text: activator.statusText(for: tunnelController.status),
                     isTransitioning: isTransitioning,
+                    proxyMode: connectionStats.proxyMode,
                     notice: notice,
                     showDetails: showNoticeDetails
                 )
+                .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: connectionStats.proxyMode)
             }
 
             ConfigurationCapsule(showingAddSheet: $showingAddSheet)
@@ -164,6 +167,7 @@ private struct PowerButton: View {
 private struct StatusLine: View {
     let text: String
     let isTransitioning: Bool
+    let proxyMode: ProxyMode?
     let notice: ActivationNotice?
     let showDetails: () -> Void
 
@@ -190,6 +194,14 @@ private struct StatusLine: View {
                 if isTransitioning {
                     ProgressView()
                         .controlSize(.mini)
+                } else if let proxyMode {
+                    Image(systemName: proxyMode.symbol)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.symbolEffect(.replace))
+                        .transition(.scale.combined(with: .opacity))
+                        .help(proxyMode.title)
+                        .accessibilityLabel(proxyMode.title)
                 }
                 Text(text)
                     .font(.headline)
