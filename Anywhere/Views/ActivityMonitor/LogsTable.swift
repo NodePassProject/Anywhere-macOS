@@ -15,7 +15,7 @@ nonisolated struct LogRow: Identifiable, Sendable {
     let level: TunnelLogLevel
     let scope: String
     let subject: String
-    let message: String
+    let layer: String
     let headline: String
     let stack: [TracedError.Frame]
     let report: String
@@ -76,10 +76,10 @@ struct LogsTable: View {
             .width(min: 80, ideal: 160, max: 320)
             .customizationID("subject")
 
-            TableColumn("Message", value: \.message) { row in
-                Text(row.message)
+            TableColumn("Message", value: \.headline) { row in
+                Text(row.headline)
                     .lineLimit(1)
-                    .help(row.message)
+                    .help(row.headline)
             }
             .customizationID("message")
             .disabledCustomizationBehavior(.visibility)
@@ -110,7 +110,7 @@ struct LogsTable: View {
 
     private var rows: [LogRow] {
         var rows = logs.reversed().map {
-            LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, scope: $0.scope, subject: $0.subject, message: $0.message, headline: $0.headline, stack: $0.stack, report: $0.report, requestID: $0.requestID)
+            LogRow(id: $0.id, timestamp: $0.timestamp, level: $0.level, scope: $0.scope, subject: $0.subject, layer: $0.layer, headline: $0.headline, stack: $0.stack, report: $0.report, requestID: $0.requestID)
         }
         if !focusedIDs.isEmpty {
             rows.removeAll { row in
@@ -119,7 +119,7 @@ struct LogsTable: View {
         }
         if !searchText.isEmpty {
             rows.removeAll { row in
-                ![row.scope, row.subject, row.message].contains { $0.localizedStandardContains(searchText) }
+                ![row.scope, row.subject, row.layer, row.headline].contains { $0.localizedStandardContains(searchText) }
             }
         }
         rows.sort(using: sortOrder)

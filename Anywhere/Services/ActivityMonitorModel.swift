@@ -35,6 +35,7 @@ final class ActivityMonitorModel {
         let bytesIn: Int64
         let bytesOut: Int64
         let closeReason: TunnelRequestCloseReason?
+        let closeLayer: String?
         let closeDetail: String?
     }
 
@@ -44,7 +45,7 @@ final class ActivityMonitorModel {
         let level: TunnelLogLevel
         let scope: String
         let subject: String
-        let message: String
+        let layer: String
         let headline: String
         let stack: [TracedError.Frame]
         let report: String
@@ -128,6 +129,7 @@ final class ActivityMonitorModel {
             bytesIn: entry.bytesIn,
             bytesOut: entry.bytesOut,
             closeReason: entry.closeReason,
+            closeLayer: entry.closeLayer,
             closeDetail: entry.closeDetail
         )
     }
@@ -146,7 +148,7 @@ final class ActivityMonitorModel {
                     level: entry.level,
                     scope: entry.scope ?? "",
                     subject: entry.subject ?? "",
-                    message: LogEvent.line(scope: nil, subject: nil, message: entry.message, cause: entry.cause),
+                    layer: entry.layer ?? "",
                     headline: entry.headline,
                     stack: entry.stack,
                     report: entry.report,

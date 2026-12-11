@@ -272,7 +272,7 @@ struct RequestsTable: View {
 
     private func closeReason(for request: ActivityMonitorModel.Request) -> String {
         switch request.closeReason {
-        case .failed: request.closeDetail ?? String(localized: "Failed")
+        case .failed: request.closeDetail.map { [request.closeLayer, $0].compactMap(\.self).joined(separator: " ") } ?? String(localized: "Failed")
         case .idleTimeout: String(localized: "Idle Timeout")
         case .pressure: String(localized: "Resource Limit")
         case nil: ""

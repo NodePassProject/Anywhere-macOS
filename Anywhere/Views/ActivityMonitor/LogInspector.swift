@@ -26,6 +26,9 @@ struct LogInspector: View {
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
                         }
+                        if !row.layer.isEmpty {
+                            TagBadge(text: row.layer, color: row.level.color)
+                        }
                         Text(row.headline)
                             .font(.system(size: 12).monospaced())
                             .textSelection(.enabled)
@@ -40,10 +43,10 @@ struct LogInspector: View {
                     }
                 } else {
                     Section("Stack Trace") {
-                        ForEach(Array(row.stack.enumerated()), id: \.offset) { index, frame in
+                        ForEach(Array(row.stack.enumerated()), id: \.offset) { _, frame in
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
-                                    TagBadge(text: frame.layer.rawValue, color: index == 0 ? row.level.color : .gray)
+                                    TagBadge(text: frame.layer.rawValue, color: .gray)
                                     Text(frame.operation)
                                         .font(.system(size: 12).monospaced())
                                 }
