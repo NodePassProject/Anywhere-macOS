@@ -20,6 +20,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case certificates
     case scenes
     case diagnosis
+    case license
     case about
 
     var id: Self { self }
@@ -38,6 +39,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .certificates: String(localized: "Certificates")
         case .scenes: String(localized: "Scenes")
         case .diagnosis: String(localized: "Diagnosis")
+        case .license: String(localized: "License")
         case .about: String(localized: "About")
         }
     }
@@ -56,6 +58,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .certificates: String(localized: "Manage the certificates you trust")
         case .scenes: String(localized: "Choose a mode for each network")
         case .diagnosis: String(localized: "Monitor and troubleshoot your connections")
+        case .license: String(localized: "Unlock full Anywhere features")
         case .about: String(localized: "Learn more about Anywhere")
         }
     }
@@ -74,6 +77,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .certificates: "checkmark.seal.fill"
         case .scenes: "network"
         case .diagnosis: "stethoscope"
+        case .license: "rosette"
         case .about: "info.circle.fill"
         }
     }
@@ -92,6 +96,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .certificates: .green
         case .scenes: .blue
         case .diagnosis: .blue
+        case .license: .indigo
         case .about: .gray
         }
     }
@@ -123,7 +128,7 @@ enum ToolSection: CaseIterable, Identifiable {
         case .app: [.energy, .data, .personalization]
         case .vpn: [.tunnel, .purify, .routing, .mitm, .modules, .gateway]
         case .security: [.certificates, .scenes]
-        case .more: [.diagnosis, .about]
+        case .more: [.diagnosis, .license, .about]
         }
     }
 }

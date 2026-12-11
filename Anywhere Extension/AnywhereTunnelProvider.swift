@@ -38,6 +38,12 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
     }
 
     override func startTunnel(options: [String: NSObject]?) async throws {
+        do {
+            try LeaseGate.admit(options?[Lease.startOptionKey] as? String)
+        } catch {
+            logger.error(.license, "Lease rejected", cause: String(describing: error))
+            throw error
+        }
         if let data = options?[AWCoreSnapshot.startOptionKey] as? Data {
             do {
                 try JSONDecoder().decode(AWCoreSnapshot.self, from: data).apply()
@@ -77,6 +83,9 @@ final class AnywhereTunnelProvider: PacketTunnelProvider, @unchecked Sendable {
             return try? JSONEncoder().encode(response)
         case .wifiNetwork(let ssid):
             reportWiFiSSID(ssid)
+            return Data()
+        case .lease(let token):
+            LeaseGate.update(token)
             return Data()
         }
     }

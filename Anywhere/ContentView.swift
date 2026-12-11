@@ -11,12 +11,15 @@ import AnywhereData
 
 struct ContentView: View {
     @Environment(DeepLinkManager.self) private var deepLinkManager
+    @Environment(LicenseController.self) private var license
 
     @State private var showingOnboarding = !AWCore.getOnboardingCompleted()
     @State private var deepLinkSheet: DeepLinkSheet?
     @State private var selectedPage = UserDefaults.standard.string(forKey: "initialPage").flatMap(Page.init(rawValue:)) ?? .launchpad
 
     var body: some View {
+        @Bindable var license = license
+
         ZStack {
             page
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -46,6 +49,9 @@ struct ContentView: View {
                 ImportModuleView(link: link)
             }
         }
+        .sheet(item: $license.prompt) { prompt in
+            LicenseView(suggestedKey: prompt.key)
+        }
         .onOpenURL { url in
             guard !showingOnboarding else { return }
             deepLinkManager.handle(url: url)
@@ -64,6 +70,11 @@ struct ContentView: View {
             guard let link else { return }
             deepLinkManager.moduleLink = nil
             deepLinkSheet = .module(link)
+        }
+        .onChange(of: deepLinkManager.licenseKey, initial: true) { _, key in
+            guard let key else { return }
+            deepLinkManager.licenseKey = nil
+            license.present(key: key)
         }
     }
 

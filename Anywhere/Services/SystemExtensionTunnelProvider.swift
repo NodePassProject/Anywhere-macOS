@@ -16,8 +16,13 @@ final class SystemExtensionTunnelProvider: TunnelProviding {
 
     let systemExtensionActivator = SystemExtensionActivator(identifier: SystemExtensionTunnelProvider.providerBundleIdentifier)
 
+    private let license: LicenseController
     private var manager: NETunnelProviderManager?
     private var loadedFromPreferences = false
+
+    init(license: LicenseController) {
+        self.license = license
+    }
 
     var status: NEVPNStatus {
         guard let manager, loadedFromPreferences else { return .disconnected }
@@ -68,6 +73,8 @@ final class SystemExtensionTunnelProvider: TunnelProviding {
             throw StartError.notReady
         }
 
+        let lease = try await license.authorizeStart()
+
         await loadManagerIfNeeded()
         let manager = self.manager ?? NETunnelProviderManager()
 
@@ -93,7 +100,10 @@ final class SystemExtensionTunnelProvider: TunnelProviding {
         loadedFromPreferences = true
 
         let snapshot = try JSONEncoder().encode(AWCoreSnapshot.full())
-        try manager.connection.startVPNTunnel(options: [AWCoreSnapshot.startOptionKey: snapshot as NSData])
+        try manager.connection.startVPNTunnel(options: [
+            AWCoreSnapshot.startOptionKey: snapshot as NSData,
+            Lease.startOptionKey: lease.token as NSString,
+        ])
     }
 
     func stop(disablingAlwaysOn: Bool) async {

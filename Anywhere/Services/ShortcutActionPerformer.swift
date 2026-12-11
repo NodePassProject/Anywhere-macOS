@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import NetworkExtension
 import AnywhereCore
 import AnywhereData
 
@@ -13,11 +14,13 @@ final class ShortcutActionPerformer {
     private let container: AppContainer
     private let operations: Operations
     private let settings: AppSettings
+    private let license: LicenseController
 
-    init(container: AppContainer, operations: Operations, settings: AppSettings) {
+    init(container: AppContainer, operations: Operations, settings: AppSettings, license: LicenseController) {
         self.container = container
         self.operations = operations
         self.settings = settings
+        self.license = license
     }
 
     var canToggleVPN: Bool {
@@ -31,6 +34,11 @@ final class ShortcutActionPerformer {
         switch action {
         case .toggleVPN:
             guard canToggleVPN else { return }
+            if container.tunnel.rawStatus != .connected, !license.isActivated {
+                openWindow(id: "main")
+                license.present()
+                return
+            }
             container.tunnel.startError = nil
             operations.tunnel.toggle()
         case .openAnywhere:

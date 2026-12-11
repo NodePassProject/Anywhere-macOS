@@ -16,6 +16,7 @@ struct MainControlView: View {
     @Environment(ConfigurationStore.self) private var configurationStore
     @Environment(SystemExtensionActivator.self) private var activator
     @Environment(ConnectionStats.self) private var connectionStats
+    @Environment(LicenseController.self) private var license
 
     let connectionEffectsEnabled: Bool
     let notice: ActivationNotice?
@@ -52,6 +53,10 @@ struct MainControlView: View {
                 ) {
                     guard !isLoading else { return }
                     if configurationStore.hasConfigurations {
+                        if !isConnected, !license.isActivated {
+                            license.present()
+                            return
+                        }
                         tunnelController.startError = nil
                         withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
                             operations.tunnel.toggle()

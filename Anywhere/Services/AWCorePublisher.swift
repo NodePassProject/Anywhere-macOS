@@ -82,6 +82,13 @@ final class AWCorePublisher {
         return response
     }
 
+    // MARK: - Lease
+
+    func publishLease(_ token: String?) {
+        guard hasSession else { return }
+        enqueue(.lease(token))
+    }
+
     // MARK: - Wi-Fi Network
 
     private func publishWiFiNetwork() {

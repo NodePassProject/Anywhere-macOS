@@ -108,6 +108,7 @@ nonisolated enum AWCoreMessage: Codable, Sendable {
     case apply(AWCoreSnapshot)
     case reconcile(routingDigest: String?, mitmDigest: String?)
     case wifiNetwork(ssid: String?)
+    case lease(String?)
 }
 
 nonisolated struct ReconcileResponse: Codable, Sendable {

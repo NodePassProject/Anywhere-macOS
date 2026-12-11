@@ -17,6 +17,7 @@ struct AnywhereApp: App {
     @State private var container: AppContainer
     @State private var controlCenterService: ControlCenterService
     @State private var deepLinkManager = DeepLinkManager()
+    @State private var licenseController: LicenseController
     @State private var menuBarController: MenuBarController
     @State private var mitmCertificateController: MITMCertificateController
     @State private var operations: Operations
@@ -33,16 +34,20 @@ struct AnywhereApp: App {
         environment.certificateStorage = KeychainCertificateStorage()
         AWCore.bootstrap(environment)
 
-        let provider = SystemExtensionTunnelProvider()
+        let licenseController = LicenseController()
+        let provider = SystemExtensionTunnelProvider(license: licenseController)
         let container = AppContainer(tunnelProvider: provider)
         let wifiNetworkMonitor = WiFiNetworkMonitor()
         let publisher = AWCorePublisher(tunnel: container.tunnel, wifi: wifiNetworkMonitor)
+        licenseController.onLeaseChange = { [publisher] token in
+            publisher.publishLease(token)
+        }
         container.start()
         let operations = Operations(container: container)
         let settings = AppSettings()
-        let performer = ShortcutActionPerformer(container: container, operations: operations, settings: settings)
+        let performer = ShortcutActionPerformer(container: container, operations: operations, settings: settings, license: licenseController)
         let shortcutCenter = GlobalShortcutCenter(performer: performer)
-        LaunchConnector.start(container: container, operations: operations)
+        LaunchConnector.start(container: container, operations: operations, license: licenseController)
 
         AppDependencyManager.shared.add(dependency: container)
         AppDependencyManager.shared.add(dependency: operations)
@@ -58,6 +63,7 @@ struct AnywhereApp: App {
 
         _container = State(initialValue: container)
         _controlCenterService = State(initialValue: ControlCenterService(container: container, operations: operations))
+        _licenseController = State(initialValue: licenseController)
         _operations = State(initialValue: operations)
         _menuBarController = State(
             initialValue:
@@ -131,6 +137,7 @@ struct AnywhereApp: App {
         AppEnvironmentModifier(
             container: container,
             deepLinkManager: deepLinkManager,
+            licenseController: licenseController,
             mitmCertificateController: mitmCertificateController,
             operations: operations,
             settings: settings,
@@ -155,6 +162,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 private struct AppEnvironmentModifier: ViewModifier {
     let container: AppContainer
     let deepLinkManager: DeepLinkManager
+    let licenseController: LicenseController
     let mitmCertificateController: MITMCertificateController
     let operations: Operations
     let settings: AppSettings
@@ -179,6 +187,7 @@ private struct AppEnvironmentModifier: ViewModifier {
             .environment(container.moduleStore)
             .environment(container.certificateStore)
             .environment(deepLinkManager)
+            .environment(licenseController)
             .environment(mitmCertificateController)
             .environment(operations)
             .environment(settings)

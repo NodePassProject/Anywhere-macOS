@@ -17,6 +17,7 @@ struct ToolboxView: View {
     @Environment(CertificateStore.self) private var certificateStore
     @Environment(Operations.self) private var operations
     @Environment(WiFiNetworkMonitor.self) private var wifiNetworkMonitor
+    @Environment(LicenseController.self) private var license
 
     @State private var coreStatus = CoreStatus()
     @State private var presentedTool = UserDefaults.standard.string(forKey: "initialTool").flatMap(Tool.init(rawValue:))
@@ -58,6 +59,9 @@ struct ToolboxView: View {
             if let tool = presentedTool, let windowID = Self.windowID(for: tool) {
                 presentedTool = nil
                 openWindow(id: windowID)
+            } else if presentedTool == .license {
+                presentedTool = nil
+                license.present()
             }
         }
         .task {
@@ -80,13 +84,15 @@ struct ToolboxView: View {
     private static func windowID(for tool: Tool) -> String? {
         switch tool {
         case .gateway: GatewayUtilityView.windowID
-        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .certificates, .scenes, .diagnosis, .about: nil
+        case .energy, .data, .personalization, .tunnel, .purify, .routing, .mitm, .modules, .certificates, .scenes, .diagnosis, .license, .about: nil
         }
     }
 
     private func action(for tool: Tool) -> () -> Void {
         if let windowID = Self.windowID(for: tool) {
             { openWindow(id: windowID) }
+        } else if tool == .license {
+            { license.present() }
         } else {
             { presentedTool = tool }
         }
@@ -121,7 +127,7 @@ struct ToolboxView: View {
             DiagnosisView()
         case .about:
             AboutView()
-        case .gateway:
+        case .gateway, .license:
             EmptyView()
         }
     }
@@ -157,6 +163,10 @@ struct ToolboxView: View {
                 return ToolStatus(String(localized: "Permission Required"), .attention)
             }
             return ToolStatus(coreStatus.proxyMode.title, .neutral)
+        case .license:
+            return license.isActivated
+                ? ToolStatus(String(localized: "Activated"), .on)
+                : ToolStatus(String(localized: "Not Activated"), .attention)
         case .about:
             return ToolStatus(Self.version, .neutral)
         case .personalization, .tunnel, .purify, .routing, .diagnosis:

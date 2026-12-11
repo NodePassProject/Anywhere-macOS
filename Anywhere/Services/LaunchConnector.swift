@@ -26,8 +26,8 @@ enum LaunchConnector {
         }
     }
 
-    static func start(container: AppContainer, operations: Operations) {
-        guard isEnabled, task == nil else { return }
+    static func start(container: AppContainer, operations: Operations, license: LicenseController) {
+        guard isEnabled, license.isActivated, task == nil else { return }
         task = Task {
             let tunnel = container.tunnel
             let isReady = await IntentPolling.wait(upTo: readinessTimeout) {
