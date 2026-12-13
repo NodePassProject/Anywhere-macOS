@@ -69,11 +69,9 @@ struct MainControlView: View {
                 StatusLine(
                     text: activator.statusText(for: tunnelController.status),
                     isTransitioning: isTransitioning,
-                    proxyMode: connectionStats.proxyMode,
                     notice: notice,
                     showDetails: showNoticeDetails
                 )
-                .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: connectionStats.proxyMode)
             }
 
             ConfigurationCapsule(showingAddSheet: $showingAddSheet)
@@ -81,6 +79,18 @@ struct MainControlView: View {
         }
         .padding(.horizontal, 32)
         .padding(.vertical, 24)
+        .overlay(alignment: .top) {
+            ZStack {
+                if let proxyMode = connectionStats.proxyMode {
+                    ProxyModeIndicator(proxyMode: proxyMode)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                }
+            }
+            .padding(.top, 12)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea(edges: .top)
+            .animation(connectionEffectsEnabled ? Animation.snappy : nil, value: connectionStats.proxyMode)
+        }
         .animation(connectionEffectsEnabled ? Animation.bouncy : nil, value: isConnected)
         .sheet(isPresented: $showingAddSheet) {
             ImportProxyView()
@@ -124,6 +134,39 @@ private struct MainControlLayout: Layout {
         guard subviews.count == 2 else { return nil }
         let proposal = ProposedViewSize(width: width, height: nil)
         return (subviews[0].sizeThatFits(proposal), subviews[1].sizeThatFits(proposal))
+    }
+}
+
+// MARK: - Proxy Mode Indicator
+
+private struct ProxyModeIndicator: View {
+    let proxyMode: ProxyMode
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: proxyMode.symbol)
+                .font(.callout.weight(.bold))
+                .foregroundStyle(.tint)
+                .contentTransition(.symbolEffect(.replace))
+            Text(proxyMode.title)
+                .font(.body.weight(.semibold))
+                .lineLimit(1)
+                .contentTransition(.interpolate)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .glassEffect(glass, in: .capsule)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mode")
+        .accessibilityValue(proxyMode.title)
+    }
+
+    private var glass: Glass {
+        if #available(macOS 27.0, *) {
+            .regular
+        } else {
+            .clear
+        }
     }
 }
 
@@ -172,7 +215,6 @@ private struct PowerButton: View {
 private struct StatusLine: View {
     let text: String
     let isTransitioning: Bool
-    let proxyMode: ProxyMode?
     let notice: ActivationNotice?
     let showDetails: () -> Void
 
@@ -199,14 +241,6 @@ private struct StatusLine: View {
                 if isTransitioning {
                     ProgressView()
                         .controlSize(.mini)
-                } else if let proxyMode {
-                    Image(systemName: proxyMode.symbol)
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                        .contentTransition(.symbolEffect(.replace))
-                        .transition(.scale.combined(with: .opacity))
-                        .help(proxyMode.title)
-                        .accessibilityLabel(proxyMode.title)
                 }
                 Text(text)
                     .font(.headline)
