@@ -30,13 +30,7 @@ nonisolated struct LicenseClient: Sendable {
     }()
 
     func request(_ operation: Operation, key: String, device: String) async throws(LicenseError) -> String {
-        var request = URLRequest(url: Self.server.appending(path: "v1/\(operation.rawValue)"))
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONEncoder().encode(Request(key: key, device: device, version: Self.version))
-
-        guard let (data, response) = try? await Self.session.data(for: request),
-              let status = (response as? HTTPURLResponse)?.statusCode else {
+        guard let (data, status) = await post("v1/\(operation.rawValue)", Request(key: key, device: device, version: Self.version)) else {
             throw .serverUnreachable
         }
         let body = try? JSONDecoder().decode(Response.self, from: data)
@@ -49,12 +43,45 @@ nonisolated struct LicenseClient: Sendable {
         throw status == 200 ? .unexpectedResponse : .serverUnreachable
     }
 
+    func recover(email: String) async throws(LicenseRecoveryError) {
+        guard let (_, status) = await post("v1/recover", Recovery(email: email)) else {
+            throw .serverUnreachable
+        }
+        switch status {
+        case 202:
+            return
+        case 400:
+            throw .invalidEmail
+        case 429:
+            throw .rateLimited
+        default:
+            throw (200..<300).contains(status) ? .unexpectedResponse : .serverUnreachable
+        }
+    }
+
+    private func post(_ path: String, _ body: some Encodable) async -> (Data, Int)? {
+        var request = URLRequest(url: Self.server.appending(path: path))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONEncoder().encode(body)
+
+        guard let (data, response) = try? await Self.session.data(for: request),
+              let status = (response as? HTTPURLResponse)?.statusCode else {
+            return nil
+        }
+        return (data, status)
+    }
+
     private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
     private struct Request: Encodable {
         let key: String
         let device: String
         let version: String
+    }
+
+    private struct Recovery: Encodable {
+        let email: String
     }
 
     private struct Response: Decodable {

@@ -18,6 +18,12 @@ struct LicenseView: View {
     @State private var isActivating = false
     @State private var activationError: String?
     @State private var showRemoveConfirm = false
+    @State private var isRecovering = false
+    @State private var email = ""
+    @State private var isSending = false
+    @State private var recoveryNotice: String?
+    @State private var recoveryError: String?
+    @FocusState private var isEmailFocused: Bool
 
     private var activeLease: Lease? {
         isReplacing ? nil : license.lease
@@ -27,13 +33,29 @@ struct LicenseView: View {
         Form {
             if let lease = activeLease {
                 licenseSections(lease)
+            } else if isRecovering {
+                recoverySection
             } else {
-                activationSection
+                activationSections
             }
         }
         .formStyle(.grouped)
         .toolbar {
-            if activeLease == nil {
+            if activeLease == nil, isRecovering {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Back") {
+                        isRecovering = false
+                    }
+                    .keyboardShortcut(.cancelAction)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Send") {
+                        recover()
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(isSending || !LicenseEmail.isValid(email))
+                }
+            } else if activeLease == nil {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
                         dismiss()
@@ -64,6 +86,25 @@ struct LicenseView: View {
         } message: {
             Text(activationError ?? "")
         }
+        .alert("Check Your Email", isPresented: Binding(
+            get: { recoveryNotice != nil },
+            set: { if !$0 { recoveryNotice = nil } }
+        )) {
+            Button("OK") {
+                recoveryNotice = nil
+                isRecovering = false
+            }
+        } message: {
+            Text(recoveryNotice ?? "")
+        }
+        .alert("Recovery Failed", isPresented: Binding(
+            get: { recoveryError != nil },
+            set: { if !$0 { recoveryError = nil } }
+        )) {
+            Button("OK") { recoveryError = nil }
+        } message: {
+            Text(recoveryError ?? "")
+        }
         .alert("Remove License", isPresented: $showRemoveConfirm) {
             Button("Remove", role: .destructive) {
                 license.remove()
@@ -85,7 +126,8 @@ struct LicenseView: View {
 
     // MARK: - Activation
 
-    private var activationSection: some View {
+    @ViewBuilder
+    private var activationSections: some View {
         Section {
             HStack {
                 TextField(text: $key, prompt: Text(verbatim: LicenseKey.placeholder)) {
@@ -101,6 +143,12 @@ struct LicenseView: View {
         } footer: {
             Text(license.refusal?.message ?? String(localized: "Enter your license key to activate Anywhere on this Mac."))
         }
+        Section {
+            Button("Lost Your Key?", systemImage: "envelope") {
+                isRecovering = true
+            }
+            .disabled(isActivating)
+        }
     }
 
     private func activate() {
@@ -114,6 +162,46 @@ struct LicenseView: View {
                 activationError = error.localizedDescription
             }
             isActivating = false
+        }
+    }
+
+    // MARK: - Recovery
+
+    private var recoverySection: some View {
+        Section {
+            HStack {
+                TextField(text: $email, prompt: Text(verbatim: "name@example.com")) {
+                    TextWithColorfulIcon(title: "Email", systemName: "envelope.fill", foregroundStyle: .white, backgroundStyle: Color.blue.gradient)
+                }
+                .textContentType(.emailAddress)
+                .autocorrectionDisabled()
+                .focused($isEmailFocused)
+                .disabled(isSending)
+                if isSending {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+            }
+            .onAppear {
+                isEmailFocused = true
+            }
+        } footer: {
+            Text("Enter the email address used to purchase Anywhere. If a license is registered to it, its key will be sent there.")
+        }
+    }
+
+    private func recover() {
+        guard !isSending else { return }
+        let address = LicenseEmail.normalized(email)
+        isSending = true
+        Task {
+            do {
+                try await license.recover(email: address)
+                recoveryNotice = String(localized: "If a license is registered to \(address), its key has been sent there. If it does not arrive, check your spam folder and try again in 15 minutes.")
+            } catch {
+                recoveryError = error.localizedDescription
+            }
+            isSending = false
         }
     }
 

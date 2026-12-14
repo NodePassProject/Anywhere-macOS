@@ -53,6 +53,31 @@ nonisolated enum LicenseKey {
     }
 }
 
+// MARK: - Error
+
+nonisolated enum LicenseError: LocalizedError, Equatable {
+    case notActivated
+    case refused(LicenseRefusal)
+    case serverUnreachable
+    case unexpectedResponse
+    case deviceUnidentified
+
+    var errorDescription: String? {
+        switch self {
+        case .notActivated:
+            String(localized: "Activate a license to connect.")
+        case .refused(let refusal):
+            refusal.message
+        case .serverUnreachable:
+            String(localized: "The license server could not be reached. Check your network connection and try again.")
+        case .unexpectedResponse:
+            String(localized: "The license server returned an unexpected response. Update Anywhere and try again.")
+        case .deviceUnidentified:
+            String(localized: "This Mac could not be identified.")
+        }
+    }
+}
+
 // MARK: - Refusal
 
 nonisolated enum LicenseRefusal: String, Sendable {
@@ -78,27 +103,37 @@ nonisolated enum LicenseRefusal: String, Sendable {
     }
 }
 
-// MARK: - Error
+// MARK: - Recovery
 
-nonisolated enum LicenseError: LocalizedError, Equatable {
-    case notActivated
-    case refused(LicenseRefusal)
+nonisolated enum LicenseEmail {
+    private static let maxLength = 254
+
+    static func normalized(_ input: String) -> String {
+        input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    static func isValid(_ input: String) -> Bool {
+        let email = normalized(input)
+        return email.utf16.count <= maxLength && email.wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@]+/) != nil
+    }
+}
+
+nonisolated enum LicenseRecoveryError: LocalizedError, Equatable {
+    case invalidEmail
+    case rateLimited
     case serverUnreachable
     case unexpectedResponse
-    case deviceUnidentified
 
     var errorDescription: String? {
         switch self {
-        case .notActivated:
-            String(localized: "Activate a license to connect.")
-        case .refused(let refusal):
-            refusal.message
+        case .invalidEmail:
+            String(localized: "Enter a valid email address.")
+        case .rateLimited:
+            String(localized: "Too many requests. Wait a minute and try again.")
         case .serverUnreachable:
-            String(localized: "The license server could not be reached. Check your network connection and try again.")
+            LicenseError.serverUnreachable.errorDescription
         case .unexpectedResponse:
-            String(localized: "The license server returned an unexpected response. Update Anywhere and try again.")
-        case .deviceUnidentified:
-            String(localized: "This Mac could not be identified.")
+            LicenseError.unexpectedResponse.errorDescription
         }
     }
 }

@@ -75,6 +75,12 @@ final class LicenseController {
         clear(refusal: nil)
     }
 
+    func recover(email input: String) async throws(LicenseRecoveryError) {
+        let email = LicenseEmail.normalized(input)
+        guard LicenseEmail.isValid(email) else { throw .invalidEmail }
+        try await client.recover(email: email)
+    }
+
     func authorizeStart() async throws(LicenseError) -> Lease {
         guard let lease else {
             throw refusal.map(LicenseError.refused) ?? .notActivated
