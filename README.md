@@ -62,6 +62,39 @@ Most Mac proxy clients are an Electron or WebView shell around a Go core such as
 - [MITM Rewrite System](https://github.com/NodePassProject/Anywhere/blob/main/Documentations/MITM.md) — authoring TLS interception rule sets and `process(ctx)` scripts: the import format, rule operations, rewrite actions, and the full `Anywhere` scripting API.
 - [Modules](https://github.com/NodePassProject/Anywhere/blob/main/Documentations/Module.md) — bundling routing and MITM rule sets into one `.amod` module: the module model, the import format, subscription refresh, and the sync size limits.
 
+## Local Control API
+
+In **Toolbox → Personalization → Remote Control**, turn on **Allow Local Control** and copy the access token. This setting is off at launch. Changes in this pane take effect immediately. Rotate the token or apply a custom token to disconnect existing clients and invalidate the old token. Custom tokens are in memory only, must be different for local and network access, and use 24–128 ASCII letters, digits or `-._~`. Prefer randomly generated values. Quitting also revokes access.
+
+Use HTTP/1.1 at `http://127.0.0.1:8788` with `Authorization: Bearer <token>` on every request. Treat the token like a password: it grants all operations below. Do not expose this listener to the public internet. Send one request at a time, without a body. For polling, send `Connection: keep-alive` and reuse the connection; idle connections close after 15 seconds.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/status` | VPN state, mode, selected ID, available actions, traffic totals and TCP/UDP counts when available |
+| GET | `/api/proxies` | Proxy and chain IDs, display names, kinds and selection state |
+| GET | `/api/connections` | Current TCP/UDP counts and up to 200 active connection summaries: endpoint, protocol, state, route target, rule set, source device and byte totals |
+| GET | `/api/rules` | Service rules and assignment targets grouped by source; excludes the separate ad-block setting |
+| POST | `/api/rules/{id}/{policy}` | Updated rule only, including its new ID |
+| POST | `/api/proxies/{uuid}` | Select a proxy or chain |
+| POST | `/api/mode/{mode}` | Set a mode from the status response |
+| POST | `/api/connect` or `/api/disconnect` | Connect or disconnect the VPN |
+| POST | `/api/subscriptions/refresh` | Run Update All Subscriptions, including subscribed rule sets and modules |
+
+Use the latest `rules[].id` as an opaque revision. The policy is `default`, `proxy`, `direct`, `reject` or a UUID from `sections[].items[].id`. Groups and subscriptions organize choices; they are not targets. Saving returns the app's current assignment, not confirmation that the tunnel has finished applying it.
+
+On HTTP 401, obtain the current token. On HTTP 409, check the JSON `error`: refresh the catalog for `routingChanged`, finish local routing edits for `routingBusy`, or wait for a pending operation for `busy`. After a timeout, read the state before retrying a change.
+
+### Optional private network access
+
+Local control alone does not listen on any external interface. Enter the Mac's private IPv4 address and, optionally, one permitted client source IPv4. Leaving the client field blank allows connections from any reachable RFC 1918 or shared-address (100.64.0.0/10, including Tailscale) IPv4 client. It does not bypass TLS or bearer authentication. Never forward this port to the internet.
+
+Enable **Private Network HTTPS** with one of two certificate sources:
+
+- **Use Gateway Root CA:** use the existing gateway/MITM CA to issue a separate server certificate for the Mac IP, valid for up to seven days. No CA private key is exported or used as the server key. Devices that already trust that CA need no additional root. Toggle HTTPS off and back on after the CA or IP changes, or before the server certificate expires.
+- **PKCS#12:** import a dedicated server identity with the Mac IP in its subject alternative names and a chain trusted by the client. Import is in memory; the app does not install or trust a root certificate on either device.
+
+Connect to the displayed HTTPS address on port 8789 using the separate **Network Token**. The API and permissions are identical to local control. TLS 1.2 or newer is required. Turning off network access closes its sessions and invalidates its token without stopping local control. Turning off local control stops both listeners.
+
 ## Deep Links
 
 Anywhere registers several URL schemes so external apps and websites can trigger proxy import directly.

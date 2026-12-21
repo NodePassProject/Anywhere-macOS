@@ -18,6 +18,7 @@ private enum RoutingPane: Hashable {
 struct RoutingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Operations.self) private var operations
+    @Environment(RemoteControlService.self) private var remoteControl
     @Environment(RoutingRuleSetStore.self) private var routingRuleSetStore
 
     @State private var selectedPane = RoutingPane.general
@@ -104,7 +105,11 @@ struct RoutingView: View {
                     .keyboardShortcut(.defaultAction)
                 }
             }
-            .onAppear { loadInitial() }
+            .onAppear {
+                remoteControl.isEditingRouting = true
+                loadInitial()
+            }
+            .onDisappear { remoteControl.isEditingRouting = false }
         }
         .sheetSplitViewFrame()
         .fileImporter(

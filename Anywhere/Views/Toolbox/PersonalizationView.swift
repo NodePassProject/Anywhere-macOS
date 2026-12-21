@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 import AnywhereCore
 import AnywhereData
 
@@ -13,6 +14,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
     case appIcon
     case theme
     case shortcuts
+    case remoteControl
 
     var id: Self { self }
 
@@ -21,6 +23,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         case .appIcon: "App Icon"
         case .theme: "Theme"
         case .shortcuts: "Keyboard Shortcuts"
+        case .remoteControl: "Remote Control"
         }
     }
 
@@ -29,6 +32,7 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         case .appIcon: "app.fill"
         case .theme: "paintbrush.fill"
         case .shortcuts: "keyboard.fill"
+        case .remoteControl: "antenna.radiowaves.left.and.right"
         }
     }
 
@@ -37,7 +41,138 @@ private enum PersonalizationPane: CaseIterable, Identifiable {
         case .appIcon: .blue
         case .theme: .pink
         case .shortcuts: .gray
+        case .remoteControl: .teal
         }
+    }
+}
+
+private struct RemoteTokenEditor: View {
+    let service: RemoteControlService
+    let forNetwork: Bool
+
+    @State private var draft = ""
+    @State private var rejected = false
+
+    var body: some View {
+        LabeledContent("Custom Access Token") {
+            SecureField("24–128 characters", text: $draft)
+            Button("Apply Token") {
+                rejected = !service.replaceToken(draft, forNetwork: forNetwork)
+                if !rejected { draft = "" }
+            }
+            .disabled(!RemoteControlService.validCustomToken(draft))
+        }
+        if rejected {
+            Text("Use a different token for local and network access.").foregroundStyle(.red)
+        }
+        Text("Use 24–128 characters: letters, digits, or - . _ ~. Use a randomly generated token for best security.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+}
+
+private struct RemoteNetworkSection: View {
+    let service: RemoteControlService
+
+    var supportsGatewayCA = false
+
+    @State private var shareGatewayCA = false
+    @State private var host = ""
+    @State private var client = ""
+    @State private var importing = false
+    @State private var confirming = false
+    @State private var certificate: Data?
+    @State private var password = ""
+    @State private var readFailed = false
+
+    private var validAddresses: Bool {
+        RemoteNetwork.validAddresses(host: host, client: client)
+    }
+
+    var body: some View {
+        Section {
+            if let token = service.networkToken, let endpoint = service.networkEndpoint {
+                LabeledContent("Endpoint", value: endpoint)
+                LabeledContent("Allowed Client IPv4") {
+                    if let client = service.networkClient {
+                        Text(client)
+                    } else {
+                        Text("All Private Network Devices")
+                    }
+                }
+                LabeledContent("Network Token") {
+                    Button("Copy Token") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(token, forType: .string)
+                    }
+                    Button("Rotate Token") { service.rotateNetworkToken() }
+                }
+                RemoteTokenEditor(service: service, forNetwork: true)
+            } else {
+                TextField("Mac IPv4", text: $host)
+                TextField("Allowed Client IPv4", text: $client, prompt: Text("Blank allows all private IPv4 devices"))
+                if supportsGatewayCA {
+                    Toggle("Use Gateway Root CA", isOn: $shareGatewayCA)
+                }
+            }
+            Toggle("Private Network HTTPS", isOn: Binding(
+                get: { service.networkToken != nil },
+                set: { enabled in
+                    if enabled {
+                        readFailed = false
+                        if shareGatewayCA {
+                            service.startNetwork(host: host, client: client, certificate: .gatewayCA)
+                        } else {
+                            importing = true
+                        }
+                    } else {
+                        service.stopNetwork()
+                    }
+                }
+            ))
+            .disabled(service.networkToken == nil && !validAddresses)
+            if readFailed || service.networkFailed {
+                Text("Cannot start HTTPS. Check the addresses, selected certificate and port 8789. To share the gateway CA, configure it in Anywhere first.")
+                    .foregroundStyle(.red)
+            }
+        } footer: {
+            Text("A network token is always required. Leave the device IPv4 field blank to accept any reachable private or Tailscale IPv4 device. Use an existing gateway CA or a PKCS#12 server certificate valid for the Mac address. Do not forward this port to the internet.")
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.pkcs12]) { result in
+            do {
+                let url = try result.get()
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                let file = try FileHandle(forReadingFrom: url)
+                defer { try? file.close() }
+                let limit = 1024 * 1024
+                guard let data = try file.read(upToCount: limit + 1), data.count <= limit else {
+                    readFailed = true
+                    return
+                }
+                certificate = data
+                confirming = true
+            } catch {
+                readFailed = true
+            }
+        }
+        .alert("Private Network HTTPS", isPresented: $confirming) {
+            SecureField("Password", text: $password)
+            Button("Enable") {
+                defer { clearImport() }
+                guard let certificate else { return }
+                service.startNetwork(host: host, client: client, certificate: .pkcs12(certificate, password: password))
+            }
+            Button("Cancel", role: .cancel) { clearImport() }
+        } message: {
+            Text("Enter the password for the certificate file.")
+        }
+        .onDisappear { clearImport() }
+    }
+
+    private func clearImport() {
+        certificate = nil
+        password = ""
     }
 }
 
@@ -47,6 +182,7 @@ struct PersonalizationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
     @Environment(GlobalShortcutCenter.self) private var shortcutCenter
+    @Environment(RemoteControlService.self) private var remoteControl
 
     @State private var selectedPane = PersonalizationPane.appIcon
 
@@ -71,6 +207,11 @@ struct PersonalizationView: View {
                     themeSections
                 case .shortcuts:
                     shortcutSections
+                case .remoteControl:
+                    remoteControlSections
+                    if remoteControl.token != nil {
+                        RemoteNetworkSection(service: remoteControl, supportsGatewayCA: true)
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -114,6 +255,32 @@ struct PersonalizationView: View {
             .onDisappear { shortcutCenter.isSuspended = false }
         }
         .sheetSplitViewFrame()
+    }
+
+    private var remoteControlSections: some View {
+        Section {
+            Toggle("Allow Local Control", isOn: Binding(
+                get: { remoteControl.token != nil },
+                set: { remoteControl.setEnabled($0) }
+            ))
+            if let token = remoteControl.token {
+                LabeledContent("Endpoint", value: "http://127.0.0.1:8788")
+                LabeledContent("Access Token") {
+                    Button("Copy Token") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(token, forType: .string)
+                    }
+                    Button("Rotate Token") { remoteControl.rotateToken() }
+                }
+                RemoteTokenEditor(service: remoteControl, forNetwork: false)
+            }
+            if remoteControl.failed {
+                Text("Could not start the local control service. Check port 8788.")
+                    .foregroundStyle(.red)
+            }
+        } footer: {
+            Text("Changes here take effect immediately, even if you click Cancel. Apps with the token can view proxy, group, subscription and rule set names and traffic totals, change routing assignments, control the VPN, switch proxies and modes, and refresh subscriptions. Turning this off or quitting invalidates the token.")
+        }
     }
 
     // MARK: - App Icon

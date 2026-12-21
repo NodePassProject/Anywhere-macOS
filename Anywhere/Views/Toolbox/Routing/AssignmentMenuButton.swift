@@ -27,7 +27,13 @@ struct AssignmentMenuButton: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
-            let servers = ungroupedProxyItems
+            let catalog = AssignmentCatalog(
+                configurationStore: configurationStore,
+                chainStore: chainStore,
+                groupStore: groupStore,
+                subscriptionStore: subscriptionStore
+            )
+            let servers = catalog.ungroupedProxyItems
             if !servers.isEmpty {
                 Menu {
                     itemPicker("Servers", items: servers)
@@ -35,7 +41,7 @@ struct AssignmentMenuButton: View {
                     Label("Servers", systemImage: "server.rack")
                 }
             }
-            let chains = chainItems
+            let chains = catalog.chainItems
             if !chains.isEmpty {
                 Menu {
                     itemPicker("Chains", items: chains)
@@ -43,7 +49,7 @@ struct AssignmentMenuButton: View {
                     Label("Chains", systemImage: "point.bottomleft.forward.to.point.topright.scurvepath.fill")
                 }
             }
-            let groups = groupMenus
+            let groups = catalog.groupMenus
             if !groups.isEmpty {
                 Section("Groups") {
                     ForEach(groups) { group in
@@ -55,7 +61,7 @@ struct AssignmentMenuButton: View {
                     }
                 }
             }
-            let subscriptions = subscriptionMenus
+            let subscriptions = catalog.subscriptionMenus
             if !subscriptions.isEmpty {
                 Section("Subscriptions") {
                     ForEach(subscriptions) { subscription in
@@ -98,10 +104,15 @@ struct AssignmentMenuButton: View {
         case nil: String(localized: "Default")
         }
     }
+}
 
-    // MARK: - Items
+struct AssignmentCatalog {
+    let configurationStore: ConfigurationStore
+    let chainStore: ChainStore
+    let groupStore: GroupStore
+    let subscriptionStore: SubscriptionStore
 
-    private struct ItemMenu: Identifiable {
+    struct ItemMenu: Identifiable {
         let id: UUID
         let name: String
         let items: [PickerItem]
@@ -111,14 +122,25 @@ struct AssignmentMenuButton: View {
         groupStore.groups(of: .servers)
     }
 
-    private var ungroupedProxyItems: [PickerItem] {
+    func contains(_ id: UUID) -> Bool {
+        if let configuration = configurationStore.configurations.first(where: { $0.id == id }) {
+            guard let subscription = configuration.subscriptionId else { return true }
+            return subscriptionStore.subscriptions.contains { $0.id == subscription }
+                || serverGroups.contains { $0.memberIds.contains(id) }
+        }
+        guard let chain = chainStore.chains.first(where: { $0.id == id }) else { return false }
+        return chain.proxyIds.count >= 2
+            && chain.resolveProxies(from: configurationStore.configurations).count == chain.proxyIds.count
+    }
+
+    var ungroupedProxyItems: [PickerItem] {
         let grouped = Set(serverGroups.flatMap(\.memberIds))
         return configurationStore.configurations
             .filter { $0.subscriptionId == nil && !grouped.contains($0.id) }
             .map { PickerItem(id: $0.id, name: $0.name) }
     }
 
-    private var chainItems: [PickerItem] {
+    var chainItems: [PickerItem] {
         chainStore.chains.compactMap { chain in
             let proxies = chain.resolveProxies(from: configurationStore.configurations)
             guard proxies.count == chain.proxyIds.count, proxies.count >= 2 else { return nil }
@@ -126,23 +148,30 @@ struct AssignmentMenuButton: View {
         }
     }
 
-    private var groupMenus: [ItemMenu] {
-        serverGroups.compactMap { group in
-            let items = group.memberIds.compactMap { id in
-                configurationStore.configurations
-                    .first { $0.id == id }
-                    .map { PickerItem(id: $0.id, name: $0.name) }
-            }
+    var groupMenus: [ItemMenu] {
+        let groups = serverGroups
+        guard !groups.isEmpty else { return [] }
+        var byID: [UUID: PickerItem] = [:]
+        for configuration in configurationStore.configurations {
+            byID[configuration.id] = PickerItem(id: configuration.id, name: configuration.name)
+        }
+        return groups.compactMap { group in
+            let items = group.memberIds.compactMap { byID[$0] }
             return items.isEmpty ? nil : ItemMenu(id: group.id, name: group.name, items: items)
         }
     }
 
-    private var subscriptionMenus: [ItemMenu] {
-        subscriptionStore.subscriptions.compactMap { subscription in
-            let items = configurationStore.configurations
-                .filter { $0.subscriptionId == subscription.id }
-                .map { PickerItem(id: $0.id, name: $0.name) }
-            return items.isEmpty ? nil : ItemMenu(id: subscription.id, name: subscription.name, items: items)
+    var subscriptionMenus: [ItemMenu] {
+        let subscriptions = subscriptionStore.subscriptions
+        guard !subscriptions.isEmpty else { return [] }
+        var bySubscription: [UUID: [PickerItem]] = [:]
+        for configuration in configurationStore.configurations {
+            guard let id = configuration.subscriptionId else { continue }
+            bySubscription[id, default: []].append(PickerItem(id: configuration.id, name: configuration.name))
+        }
+        return subscriptions.compactMap { subscription in
+            guard let items = bySubscription[subscription.id] else { return nil }
+            return ItemMenu(id: subscription.id, name: subscription.name, items: items)
         }
     }
 }
