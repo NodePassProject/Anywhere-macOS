@@ -22,6 +22,7 @@ struct AnywhereApp: App {
     @State private var mitmCertificateController: MITMCertificateController
     @State private var operations: Operations
     @State private var publisher: AWCorePublisher
+    @State private var remoteControl: RemoteControlService
     @State private var settings: AppSettings
     @State private var shortcutCenter: GlobalShortcutCenter
     @State private var softwareUpdater: SoftwareUpdater
@@ -78,6 +79,7 @@ struct AnywhereApp: App {
         )
         _mitmCertificateController = State(initialValue: MITMCertificateController())
         _publisher = State(initialValue: publisher)
+        _remoteControl = State(initialValue: RemoteControlService(container: container, operations: operations, settings: settings))
         _settings = State(initialValue: settings)
         _shortcutCenter = State(initialValue: shortcutCenter)
         _softwareUpdater = State(initialValue: SoftwareUpdater())
@@ -140,6 +142,7 @@ struct AnywhereApp: App {
             licenseController: licenseController,
             mitmCertificateController: mitmCertificateController,
             operations: operations,
+            remoteControl: remoteControl,
             settings: settings,
             shortcutCenter: shortcutCenter,
             softwareUpdater: softwareUpdater,
@@ -165,6 +168,7 @@ private struct AppEnvironmentModifier: ViewModifier {
     let licenseController: LicenseController
     let mitmCertificateController: MITMCertificateController
     let operations: Operations
+    let remoteControl: RemoteControlService
     let settings: AppSettings
     let shortcutCenter: GlobalShortcutCenter
     let softwareUpdater: SoftwareUpdater
@@ -190,6 +194,7 @@ private struct AppEnvironmentModifier: ViewModifier {
             .environment(licenseController)
             .environment(mitmCertificateController)
             .environment(operations)
+            .environment(remoteControl)
             .environment(settings)
             .environment(shortcutCenter)
             .environment(softwareUpdater)

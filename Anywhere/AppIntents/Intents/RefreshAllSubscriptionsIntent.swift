@@ -23,9 +23,14 @@ struct RefreshAllSubscriptionsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
+        try await Self.refresh(container: container, operations: operations)
+    }
+
+    @MainActor
+    static func refresh(container: AppContainer, operations: Operations) async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
         try await container.awaitStoresLoaded()
 
-        let jobs = collectJobs()
+        let jobs = collectJobs(container: container, operations: operations)
         guard !jobs.isEmpty else {
             return .result(value: 0, dialog: "There are no subscriptions to update.")
         }
@@ -75,8 +80,7 @@ struct RefreshAllSubscriptionsIntent: AppIntent {
     }
 
     @MainActor
-    private func collectJobs() -> [Job] {
-        let operations = self.operations
+    private static func collectJobs(container: AppContainer, operations: Operations) -> [Job] {
         var jobs: [Job] = []
 
         for subscription in container.subscriptionStore.subscriptions {

@@ -1406,6 +1406,16 @@
     "198.51.100.0/24" : {
       "shouldTranslate" : false
     },
+    "24–128 characters" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24–128 个字符"
+          }
+        }
+      }
+    },
     "302 Redirect" : {
       "localizations" : {
         "ar" : {
@@ -1460,6 +1470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "302 重新導向"
+          }
+        }
+      }
+    },
+    "A network token is always required. Leave the device IPv4 field blank to accept any reachable private or Tailscale IPv4 device. Use an existing gateway CA or a PKCS#12 server certificate valid for the Mac address. Do not forward this port to the internet." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终需要网络令牌。设备 IPv4 留空时，允许所有可达的局域网或 Tailscale 私网 IPv4 设备。可共用网关根证书，或选择适用于 Mac 地址的 PKCS#12 服务器证书。请勿将此端口转发至公网。"
           }
         }
       }
@@ -1576,6 +1596,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關於"
+          }
+        }
+      }
+    },
+    "Access Token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access Token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "访问令牌"
           }
         }
       }
@@ -2511,6 +2547,16 @@
     "AEAD" : {
       "shouldTranslate" : false
     },
+    "All Private Network Devices" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有可达的私网设备"
+          }
+        }
+      }
+    },
     "All trademarks, service marks, and company names are the property of their respective owners." : {
       "localizations" : {
         "ar" : {
@@ -2743,6 +2789,22 @@
         }
       }
     },
+    "Allow Local Control" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Local Control"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许本机控制"
+          }
+        }
+      }
+    },
     "Allow the Anywhere network extension in System Settings › General › Login Items & Extensions, then connect again." : {
       "localizations" : {
         "ar" : {
@@ -2797,6 +2859,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「系統設定」›「一般」›「登入項目與延伸功能」中允許 Anywhere 網絡延伸功能，然後重新連接。"
+          }
+        }
+      }
+    },
+    "Allowed Client IPv4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed Client IPv4"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问的设备 IPv4 地址"
           }
         }
       }
@@ -3625,6 +3703,16 @@
         }
       }
     },
+    "Apply Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用令牌"
+          }
+        }
+      }
+    },
     "Approval Required" : {
       "localizations" : {
         "ar" : {
@@ -3685,6 +3773,42 @@
     },
     "ASCII Mode" : {
       "shouldTranslate" : false
+    },
+    "Blank allows all private IPv4 devices" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空允许所有私网 IPv4 设备"
+          }
+        }
+      }
+    },
+    "Cannot start HTTPS. Check the addresses, selected certificate and port 8789. To share the gateway CA, configure it in Anywhere first." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动 HTTPS。请检查地址、证书和 8789 端口。要共用网关根证书，请先在 Anywhere 中配置它。"
+          }
+        }
+      }
+    },
+    "Changes here take effect immediately, even if you click Cancel. Apps with the token can view proxy, group, subscription and rule set names and traffic totals, change routing assignments, control the VPN, switch proxies and modes, and refresh subscriptions. Turning this off or quitting invalidates the token." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes here take effect immediately, even if you click Cancel. Apps with the token can view proxy, group, subscription and rule set names and traffic totals, change routing assignments, control the VPN, switch proxies and modes, and refresh subscriptions. Turning this off or quitting invalidates the token."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此处的更改立即生效，点按「取消」也不会撤销。持有令牌的应用可查看节点、分组、订阅和规则集名称及流量总计，修改路由策略、开关 VPN、切换节点和模式，以及更新订阅。关闭服务或退出应用后，令牌失效。"
+          }
+        }
+      }
     },
     "Authority" : {
       "shouldTranslate" : false
@@ -6476,6 +6600,38 @@
         }
       }
     },
+    "Copy Token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制令牌"
+          }
+        }
+      }
+    },
+    "Could not start the local control service. Check port 8788." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not start the local control service. Check port 8788."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动本机控制服务，请检查端口 8788。"
+          }
+        }
+      }
+    },
     "Couldn't update %@: %@" : {
       "localizations" : {
         "ar" : {
@@ -6646,6 +6802,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "國家／地區分流"
+          }
+        }
+      }
+    },
+    "Custom Access Token" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义访问令牌"
           }
         }
       }
@@ -8630,6 +8796,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加密"
+          }
+        }
+      }
+    },
+    "Endpoint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endpoint"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接口地址"
           }
         }
       }
@@ -14312,6 +14494,22 @@
         }
       }
     },
+    "Mac IPv4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac IPv4"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机 IPv4 地址"
+          }
+        }
+      }
+    },
     "Makes a proxy the active one. If the VPN is connected, traffic switches to it right away." : {
       "localizations" : {
         "ar" : {
@@ -15605,6 +15803,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "網絡"
+          }
+        }
+      }
+    },
+    "Network Token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network Token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络访问令牌"
           }
         }
       }
@@ -18968,6 +19182,22 @@
         }
       }
     },
+    "Private Network HTTPS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private Network HTTPS"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私有网络 HTTPS"
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "ar" : {
@@ -20195,6 +20425,22 @@
         }
       }
     },
+    "Remote Control" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote Control"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程控制"
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "ar" : {
@@ -21235,6 +21481,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "根證書"
+          }
+        }
+      }
+    },
+    "Rotate Token" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotate Token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更换令牌"
           }
         }
       }
@@ -28771,6 +29033,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL 模式"
+          }
+        }
+      }
+    },
+    "Use 24–128 characters: letters, digits, or - . _ ~. Use a randomly generated token for best security." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 24–128 个英文字母、数字或 - . _ ~。建议使用随机生成的令牌。"
+          }
+        }
+      }
+    },
+    "Use a different token for local and network access." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本机访问和网络访问不能使用相同的令牌。"
+          }
+        }
+      }
+    },
+    "Use Gateway Root CA" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共用网关根证书"
           }
         }
       }

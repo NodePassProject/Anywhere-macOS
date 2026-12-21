@@ -115,6 +115,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Anywhere accepts HTTPS requests from the private network device you authorize for remote control.</string>
 	<key>NSLocationUsageDescription</key>
 	<string>Anywhere reads the name of the Wi-Fi network you are connected to, so it can apply your Scenes settings.</string>
 	<key>NSAppTransportSecurity</key>
